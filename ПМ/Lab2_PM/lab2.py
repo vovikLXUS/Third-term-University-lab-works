@@ -18,10 +18,7 @@ IMAGES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "images")
 os.makedirs(IMAGES_DIR, exist_ok=True)
 
 
-# ==============================================================================
 # ЗАВДАННЯ 1 (Загальне): РІЗНОКОЛЬОРОВІ ДІАГРАМИ (Варіант 8)
-# ==============================================================================
-
 def task1_1_stacked_bar(save=True, show=False):
     """
     1.1. Стовпчаста діаграма:
@@ -181,10 +178,7 @@ def task1_3_scatter_plot(save=True, show=False):
         plt.close(fig)
 
 
-# ==============================================================================
 # ЗАВДАННЯ 2: ГРАФІЧНІ ПРИМІТИВИ (Варіант 8)
-# ==============================================================================
-
 def task2_1_geometric_primitives(save=True, show=False):
     """
     2.1. Додати в графічну область різними кольорами:
@@ -197,39 +191,33 @@ def task2_1_geometric_primitives(save=True, show=False):
     """
     fig, ax = plt.subplots(figsize=(11, 8))
 
-    # 1. Півколо (Wedge з кутами 0..180)
     semicircle = patches.Wedge(center=(2.5, 7.5), r=1.5, theta1=0, theta2=180,
                                facecolor='#e74c3c', edgecolor='black', linewidth=1.5, alpha=0.85)
     ax.add_patch(semicircle)
     ax.text(2.5, 7.8, "Півколо", ha='center', va='bottom', fontsize=11, fontweight='bold', color='white')
 
-    # 2. Прямокутник
     rect = patches.Rectangle((6, 6), width=3.5, height=2.2,
                              facecolor='#3498db', edgecolor='black', linewidth=1.5, alpha=0.85)
     ax.add_patch(rect)
     ax.text(7.75, 7.1, "Прямокутник", ha='center', va='center', fontsize=11, fontweight='bold', color='white')
 
-    # 3. Трикутник
     triangle_points = np.array([[1.5, 1.5], [4.0, 1.5], [2.75, 4.5]])
     triangle = patches.Polygon(triangle_points, closed=True,
                                facecolor='#2ecc71', edgecolor='black', linewidth=1.5, alpha=0.85)
     ax.add_patch(triangle)
     ax.text(2.75, 2.3, "Трикутник", ha='center', va='center', fontsize=11, fontweight='bold', color='white')
 
-    # 4. Сектор (Wedge з кутами 30..120)
     sector = patches.Wedge(center=(8.0, 2.0), r=2.2, theta1=30, theta2=120,
                            facecolor='#f39c12', edgecolor='black', linewidth=1.5, alpha=0.85)
     ax.add_patch(sector)
     ax.text(8.8, 3.2, "Сектор", ha='center', va='center', fontsize=11, fontweight='bold', color='white')
 
-    # 5. Ромб
     rhombus_points = np.array([[5.5, 3.5], [6.5, 5.0], [5.5, 6.5], [4.5, 5.0]])
     rhombus = patches.Polygon(rhombus_points, closed=True,
                               facecolor='#9b59b6', edgecolor='black', linewidth=1.5, alpha=0.85)
     ax.add_patch(rhombus)
     ax.text(5.5, 5.0, "Ромб", ha='center', va='center', fontsize=11, fontweight='bold', color='white')
 
-    # 6. Стрілка
     arrow = patches.FancyArrow(x=0.5, y=5.5, dx=2.2, dy=0.0,
                                width=0.35, head_width=0.8, head_length=0.7,
                                facecolor='#1abc9c', edgecolor='black', linewidth=1.2)
@@ -258,11 +246,10 @@ def task2_2_ngon_arrows(save=True, show=False):
     2.2. Кольорова фігура N-багатокутник (N = варіант = 8, октагон),
     контур зробити стрілочками, а в середині розмістити текст.
     """
-    N = 8  # Варіант 8 -> восьмикутник
-    R = 4.0  # Радіус описаного кола
+    N = 8
+    R = 4.0
     center_x, center_y = 0.0, 0.0
 
-    # Вершини правильного восьмикутника
     angles = np.linspace(0, 2 * np.pi, N, endpoint=False) + (np.pi / N)
     x_coords = center_x + R * np.cos(angles)
     y_coords = center_y + R * np.sin(angles)
@@ -270,12 +257,10 @@ def task2_2_ngon_arrows(save=True, show=False):
 
     fig, ax = plt.subplots(figsize=(9, 9))
 
-    # Заповнений багатокутник
     polygon = patches.Polygon(vertices, closed=True,
                               facecolor='#b8e994', edgecolor='none', alpha=0.65)
     ax.add_patch(polygon)
 
-    # Контур у вигляді спрямованих стрілочок по периметру
     for i in range(N):
         p_start = vertices[i]
         p_end = vertices[(i + 1) % N]
@@ -289,13 +274,11 @@ def task2_2_ngon_arrows(save=True, show=False):
         )
         ax.add_patch(arrow)
 
-        # Номери вершин для наочності
         v_label_x = p_start[0] * 1.12
         v_label_y = p_start[1] * 1.12
         ax.text(v_label_x, v_label_y, f"$V_{i+1}$", ha='center', va='center',
                 fontsize=11, fontweight='bold', color='#1e3799')
 
-    # Текст усередині фігури
     text_content = (
         "N = 8 (Восьмикутник)\n"
         "Варіант 8\n"
@@ -322,10 +305,7 @@ def task2_2_ngon_arrows(save=True, show=False):
         plt.close(fig)
 
 
-# ==============================================================================
 # ЗАВДАННЯ 3: ВАРІАНТ 8
-# ==============================================================================
-
 def task3_1_curves(save=True, show=False):
     """
     3.1. Візуалізація кривих:
@@ -575,9 +555,7 @@ def task3_4_functions_and_intersection(save=True, show=False):
     y_f = f(x_vals)
     y_g = g(x_vals)
 
-    # --------------------------------------------------------------------------
     # Частина 1: Два підграфіки в одному вікні
-    # --------------------------------------------------------------------------
     fig1, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 6))
 
     # Підграфік 1: f(x) = x^3 - 1 (коричневий)
@@ -615,9 +593,7 @@ def task3_4_functions_and_intersection(save=True, show=False):
     else:
         plt.close(fig1)
 
-    # --------------------------------------------------------------------------
     # Частина 2: Обидва графіки на одній площині з точкою перетину
-    # --------------------------------------------------------------------------
     fig2, ax = plt.subplots(figsize=(11, 7))
 
     # Обидва графіки суцільною лінією різної товщини:
@@ -667,10 +643,6 @@ def task3_4_functions_and_intersection(save=True, show=False):
     else:
         plt.close(fig2)
 
-
-# ==============================================================================
-# ТОЧКА ВХОДУ ДЛЯ ЗАПУСКУ ВСІХ ЗАВДАНЬ
-# ==============================================================================
 
 def main():
     print("=" * 60)

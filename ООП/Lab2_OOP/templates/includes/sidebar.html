@@ -1,0 +1,40 @@
+<div class="list-group">
+  <a href="{% url 'verification:index' %}" class="list-group-item list-group-item-action text-primary fs-6 py-2 {% if request.resolver_match.url_name == 'index' %}active{% endif %}">
+    Home
+  </a>
+  <a href="{% url 'verification:employee-list' %}" class="list-group-item list-group-item-action text-primary fs-6 py-2 {% if 'employee' in request.resolver_match.url_name %}active{% endif %}">
+    Employees
+  </a>
+  <a href="{% url 'verification:biometric-profile-list' %}" class="list-group-item list-group-item-action text-primary fs-6 py-2 {% if 'biometric-profile' in request.resolver_match.url_name %}active{% endif %}">
+    Biometric Profiles
+  </a>
+  <a href="{% url 'verification:biometric-template-list' %}" class="list-group-item list-group-item-action text-primary fs-6 py-2 {% if 'biometric-template' in request.resolver_match.url_name %}active{% endif %}">
+    Biometric Templates
+  </a>
+  <a href="{% url 'verification:access-point-list' %}" class="list-group-item list-group-item-action text-primary fs-6 py-2 {% if 'access-point' in request.resolver_match.url_name %}active{% endif %}">
+    Access Points
+  </a>
+  <a href="{% url 'verification:sensor-device-list' %}" class="list-group-item list-group-item-action text-primary fs-6 py-2 {% if 'sensor-device' in request.resolver_match.url_name %}active{% endif %}">
+    Sensor Devices
+  </a>
+  {% if user.is_authenticated and user.role == 'AUDITOR' or user.role == 'ADMIN' or user.is_superuser %}
+    <a href="{% url 'verification:verification-event-list' %}" class="list-group-item list-group-item-action text-primary fs-6 py-2 {% if 'verification-event' in request.resolver_match.url_name %}active{% endif %}">
+      Verification Logs
+    </a>
+  {% endif %}
+</div>
+
+<div class="mt-4 p-2 text-muted small border-top pt-3">
+  {% if user.is_authenticated %}
+    <div>Logged in as: <strong>{{ user.username }}</strong></div>
+    <div>Role: <span class="badge bg-secondary">{{ user.get_role_display }}</span></div>
+    <div class="mt-2">
+      <form action="{% url 'logout' %}" method="post" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-secondary btn-sm">Log Out</button>
+      </form>
+    </div>
+  {% else %}
+    <div><a href="{% url 'login' %}" class="btn btn-outline-primary btn-sm">Sign In</a></div>
+  {% endif %}
+</div>

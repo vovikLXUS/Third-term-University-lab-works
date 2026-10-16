@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="fw-bold m-0">Журнал аудиту</h1>
+    <a href="{% url 'verify_simulation' %}" class="btn btn-primary px-3 py-2">Нова верифікація</a>
+</div>
+
+<form method="get" action="{% url 'events_list' %}" class="row g-2 align-items-center mb-4">
+    <div class="col-md-4">
+        <input type="text" name="q" class="form-control" placeholder="Пошук за ID, ім'ям або кодом..." value="{{ search_query|default:'' }}">
+    </div>
+    <div class="col-md-3">
+        <select name="status" class="form-select">
+            <option value="">Усі статуси</option>
+            {% for val, label in status_choices %}
+                <option value="{{ val }}" {% if current_status == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select name="success" class="form-select">
+            <option value="">Всі результати</option>
+            <option value="true" {% if current_success == 'true' %}selected{% endif %}>Лише успішні</option>
+            <option value="false" {% if current_success == 'false' %}selected{% endif %}>Лише відхилені</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select name="point" class="form-select">
+            <option value="">Всі точки доступу</option>
+            {% for pt in access_points %}
+                <option value="{{ pt.id }}" {% if current_point == pt.id|stringformat:"i" %}selected{% endif %}>{{ pt.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-1 d-flex gap-1">
+        <button type="submit" class="btn btn-primary w-100">Фільтр</button>
+    </div>
+</form>
+
+{% if events %}
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th scope="col">ID Події</th>
+                <th scope="col">Час</th>
+                <th scope="col">Працівник</th>
+                <th scope="col">Точка доступу</th>
+                <th scope="col">Сенсор</th>
+                <th scope="col">Збіг</th>
+                <th scope="col">Результат</th>
+                <th scope="col" style="width: 80px;">Деталі</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ev in events %}
+            <tr>
+                <td class="font-monospace small">{{ ev.event_code }}</td>
+                <td class="small">{{ ev.timestamp|date:"d.m.Y H:i:s" }}</td>
+                <td>
+                    {% if ev.user %}
+                        <a href="{% url 'employee_detail' ev.user.id %}" class="text-dark fw-semibold text-decoration-none">{{ ev.user.full_name }}</a>
+                    {% else %}
+                        <span class="text-danger">Невідомий</span>
+                    {% endif %}
+                </td>
+                <td>{{ ev.access_point.name }}</td>
+                <td>{{ ev.sensor.sensor_code }}</td>
+                <td>
+                    <span class="fw-bold {% if ev.success %}text-success{% else %}text-danger{% endif %}">
+                        {{ ev.match_score }}%
+                    </span>
+                </td>
+                <td>
+                    {% if ev.success %}
+                        <span class="text-success fw-bold">Схвалено</span>
+                    {% else %}
+                        <span class="text-danger fw-bold">Відхилено</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'event_detail' ev.id %}" class="btn btn-secondary btn-sm">Деталі</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="text-muted">Подій не знайдено.</p>
+{% endif %}
+{% endblock %}

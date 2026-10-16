@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="fw-bold m-0">Панель моніторингу</h1>
+    <a href="{% url 'verify_simulation' %}" class="btn btn-primary px-3 py-2">Запустити верифікацію</a>
+</div>
+
+<div class="mb-4">
+    <p class="text-secondary fs-5 mb-0">
+        Працівників: <strong class="text-dark">{{ total_employees }}</strong> &nbsp;|&nbsp;
+        Біопрофілів: <strong class="text-dark">{{ active_profiles }}/{{ total_profiles }}</strong> &nbsp;|&nbsp;
+        Сенсорів Online: <strong class="text-dark">{{ online_sensors }}/{{ total_sensors }}</strong> &nbsp;|&nbsp;
+        Верифікацій сьогодні: <strong class="text-dark">{{ today_events }}</strong> &nbsp;|&nbsp;
+        Рівень успіху: <strong class="text-success">{{ success_rate }}%</strong>
+    </p>
+</div>
+
+<hr class="my-4">
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="fw-bold fs-3 m-0">Останні спроби верифікації</h2>
+    <a href="{% url 'events_list' %}" class="text-primary text-decoration-none">Переглянути весь журнал &rarr;</a>
+</div>
+
+{% for ev in recent_events %}
+    <div class="event-item">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+                <span class="fw-bold fs-5 text-dark">
+                    {% if ev.user %}
+                        <a href="{% url 'employee_detail' ev.user.id %}" class="text-dark text-decoration-none">{{ ev.user.full_name }}</a>
+                    {% else %}
+                        Невідомий суб'єкт
+                    {% endif %}
+                </span>
+                {% if ev.success %}
+                    <span class="text-success fw-bold ms-2">Схвалено ({{ ev.match_score }}%)</span>
+                {% else %}
+                    <span class="text-danger fw-bold ms-2">Відхилено ({{ ev.match_score }}%)</span>
+                {% endif %}
+            </div>
+            <div>
+                <a href="{% url 'event_detail' ev.id %}" class="btn btn-secondary px-3 py-1">Деталі</a>
+            </div>
+        </div>
+
+        <p class="mb-1 text-dark">
+            Час: {{ ev.timestamp|date:"d.m.Y H:i:s" }} &nbsp;|&nbsp; Точка: <strong>{{ ev.access_point.name }}</strong> &nbsp;|&nbsp; Сенсор: {{ ev.sensor.sensor_code }}
+        </p>
+
+        <p class="text-secondary mb-0">
+            ID: {{ ev.event_code }} &nbsp;|&nbsp; Результат: {{ ev.get_status_display }}
+        </p>
+
+        <hr class="my-3">
+    </div>
+{% empty %}
+    <p class="text-muted">Подій ще немає. Натисніть «Запустити верифікацію» для першої спроби.</p>
+{% endfor %}
+
+<div class="mt-5">
+    <h2 class="fw-bold fs-3 mb-3">Точки доступу</h2>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Код</th>
+                    <th>Назва</th>
+                    <th>Локація</th>
+                    <th>Статус</th>
+                    <th>Підключені сенсори</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pt in access_points %}
+                <tr>
+                    <td class="fw-semibold">{{ pt.point_code }}</td>
+                    <td>{{ pt.name }}</td>
+                    <td>{{ pt.location }}</td>
+                    <td>
+                        {% if pt.status == 'ACTIVE' %}
+                            <span class="text-success fw-bold">Активна</span>
+                        {% elif pt.status == 'MAINTENANCE' %}
+                            <span class="text-warning fw-bold">Обслуговування</span>
+                        {% else %}
+                            <span class="text-danger fw-bold">Заблокована</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% for s in pt.sensors.all %}
+                            {{ s.get_sensor_type_display }}
+                            {% if s.is_online %}
+                                <span class="text-success fw-semibold">(Online)</span>
+                            {% else %}
+                                <span class="text-danger fw-semibold">(Offline)</span>
+                            {% endif %}{% if not forloop.last %}, {% endif %}
+                        {% empty %}
+                            <span class="text-muted">Сенсорів немає</span>
+                        {% endfor %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

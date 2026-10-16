@@ -1,0 +1,61 @@
+--------------------------------------------------------------------------------
+1. DISPLAY ORIGINAL COLOR IMAGE (OPTION 14)
+--------------------------------------------------------------------------------
+Select an option (1-22): 14
+Enter input image path: test_images/test_landscape.jpg
+Enter path to save the figure (or press Enter to skip): output/landscape_original.png
+--------------------------------------------------------------------------------
+2. BRIGHTNESS MATRIX (OPTION 15)
+--------------------------------------------------------------------------------
+Select an option (1-22): 15
+Enter input image path: test_images/test_landscape.jpg
+Enter fragment X0 [default 0]: 0
+Enter fragment Y0 [default 0]: 0
+Enter fragment width [default 10]: 10
+Enter fragment height [default 10]: 10
+Enter CSV path for the full matrix (or press Enter to skip): output/landscape_luminance_matrix.csv
+--------------------------------------------------------------------------------
+3. BRIGHTNESS HISTOGRAM OF COLOR IMAGE (OPTION 16)
+--------------------------------------------------------------------------------
+Select an option (1-22): 16
+Enter input image path: test_images/test_landscape.jpg
+Enter path to save the histogram (or press Enter to skip): output/landscape_histogram_color.png
+--------------------------------------------------------------------------------
+4. BINARIZATION (OPTION 17)
+--------------------------------------------------------------------------------
+4.1 Threshold P = 128:
+Select an option (1-22): 17
+Enter input image path: test_images/test_landscape.jpg
+Enter output image path: output/landscape_binary_p128.png
+Enter threshold P (0..255 or 'otsu') [default 128]: 128
+
+4.2 Threshold P = 200 (separates only the brightest objects):
+Select an option (1-22): 17
+Enter input image path: test_images/test_landscape.jpg
+Enter output image path: output/landscape_binary_p200.png
+Enter threshold P (0..255 or 'otsu') [default 128]: 200
+
+4.3 Automatic threshold (Otsu):
+Select an option (1-22): 17
+Enter input image path: test_images/test_landscape.jpg
+Enter output image path: output/landscape_binary_otsu.png
+Enter threshold P (0..255 or 'otsu') [default 128]: otsu
+--------------------------------------------------------------------------------
+5. GRAYSCALE (OPTION 18)
+--------------------------------------------------------------------------------
+Select an option (1-22): 18
+Enter input image path: test_images/test_landscape.jpg
+Enter output image path: output/landscape_gray.png
+--------------------------------------------------------------------------------
+6. NEGATIVE (OPTION 19)
+--------------------------------------------------------------------------------
+Select an option (1-22): 19
+Enter input image path: test_images/test_landscape.jpg
+Enter output image path: output/landscape_negative.png
+--------------------------------------------------------------------------------
+7. GRAYSCALE HISTOGRAM (OPTION 20)
+--------------------------------------------------------------------------------
+Select an option (1-22): 20
+Enter input image path (any image; it is converted to grayscale): test_images/test_landscape.jpg
+Enter path to save the histogram (or press Enter to skip): output/landscape_histogram_gray.png
+================================================================================

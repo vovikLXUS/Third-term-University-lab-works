@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="fw-bold m-0">Працівники</h1>
+    <a href="{% url 'employee_create' %}" class="btn btn-primary px-3 py-2">Додати працівника</a>
+</div>
+
+{% if employees %}
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th scope="col">ПІБ</th>
+                <th scope="col">Посада</th>
+                <th scope="col">Відділ</th>
+                <th scope="col">Біопрофіль</th>
+                <th scope="col">Статус</th>
+                <th scope="col">Середня якість</th>
+                <th scope="col" style="width: 80px;">Дії</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for emp in employees %}
+            <tr>
+                <td>
+                    <a href="{% url 'employee_detail' emp.id %}" class="text-dark fw-bold text-decoration-none">
+                        {{ emp.full_name }}
+                    </a>
+                    <div class="small text-secondary">@{{ emp.username }}</div>
+                </td>
+                <td>{{ emp.position|default:"Працівник" }}</td>
+                <td>{{ emp.department|default:"Головний офіс" }}</td>
+                <td class="font-monospace small">
+                    {{ emp.biometric_profile.profile_code|default:"-" }}
+                </td>
+                <td>
+                    {% if emp.biometric_profile %}
+                        {% if emp.biometric_profile.status == 'ACTIVE' %}
+                            <span class="text-success fw-bold">Активний</span>
+                        {% elif emp.biometric_profile.status == 'BLOCKED' %}
+                            <span class="text-danger fw-bold">Заблокований</span>
+                        {% else %}
+                            <span class="text-warning fw-bold">Очікує</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="text-muted">Немає</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if emp.biometric_profile %}
+                        {{ emp.biometric_profile.check_quality }}% ({{ emp.biometric_profile.templates.count }} шаблонів)
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'employee_detail' emp.id %}" class="btn btn-secondary btn-sm">Перегляд</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="text-muted">Працівників ще не створено.</p>
+{% endif %}
+{% endblock %}

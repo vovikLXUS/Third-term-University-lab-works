@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-4">
+    {% if event.success %}
+        <h1 class="fw-bold text-success m-0">ДОСТУП НАДАНО (СХВАЛЕНО)</h1>
+    {% else %}
+        <h1 class="fw-bold text-danger m-0">ДОСТУП ВІДХИЛЕНО</h1>
+    {% endif %}
+    <p class="text-secondary fs-5 mt-1">{{ event.get_status_display }}</p>
+</div>
+
+<p class="text-dark fs-5 mb-4" style="max-width: 700px;">
+    {{ event.details }}
+</p>
+
+<hr class="my-4" style="max-width: 700px;">
+
+<div style="max-width: 700px;">
+    <h2 class="fw-bold fs-4 mb-3">Параметри транзакції</h2>
+    
+    <div class="row g-2 mb-4">
+        <div class="col-sm-4 text-secondary">ID Події аудиту:</div>
+        <div class="col-sm-8 fw-semibold font-monospace">{{ event.event_code }}</div>
+
+        <div class="col-sm-4 text-secondary">Час:</div>
+        <div class="col-sm-8">{{ event.timestamp|date:"d.m.Y H:i:s" }}</div>
+
+        <div class="col-sm-4 text-secondary">Працівник:</div>
+        <div class="col-sm-8 fw-bold">
+            {% if event.user %}
+                <a href="{% url 'employee_detail' event.user.id %}" class="text-dark">{{ event.user.full_name }}</a>
+            {% else %}
+                <span class="text-danger">Невідомий</span>
+            {% endif %}
+        </div>
+
+        <div class="col-sm-4 text-secondary">Точка доступу:</div>
+        <div class="col-sm-8">{{ event.access_point.name }}</div>
+
+        <div class="col-sm-4 text-secondary">Сенсор:</div>
+        <div class="col-sm-8">{{ event.sensor.sensor_code }} ({{ event.sensor.get_sensor_type_display }})</div>
+
+        <div class="col-sm-4 text-secondary">Рівень збігу:</div>
+        <div class="col-sm-8 fw-bold {% if event.success %}text-success{% else %}text-danger{% endif %}">
+            {{ event.match_score }}%
+        </div>
+
+        <div class="col-sm-4 text-secondary">Якість сканування:</div>
+        <div class="col-sm-8">{{ event.quality_score }}%</div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a href="{% url 'verify_simulation' %}" class="btn btn-primary px-4 py-2">Нова верифікація</a>
+        <a href="{% url 'events_list' %}" class="btn btn-secondary px-4 py-2">Журнал аудиту</a>
+    </div>
+</div>
+{% endblock %}
