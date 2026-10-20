@@ -62,3 +62,5 @@ $RECYCLE.BIN/
 *.bak
 
 db.sqlite3
+
+generate_report.py
