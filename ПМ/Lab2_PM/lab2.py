@@ -14,7 +14,7 @@ from matplotlib.collections import LineCollection
 from scipy.optimize import brentq
 
 # Створення папки для збереження зображень
-IMAGES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "images")
+IMAGES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "images_lw2")
 os.makedirs(IMAGES_DIR, exist_ok=True)
 
 
@@ -652,40 +652,40 @@ def main():
 
     print("\n--- Завдання 1.1: Стовпчаста діаграма (13 груп, 4 сегменти) ---")
     task1_1_stacked_bar(save=True, show=False)
-    print("  [OK] Збережено: images/task1_1_stacked_bar.png")
+    print("  [OK] Збережено: images_lw2/task1_1_stacked_bar.png")
 
     print("\n--- Завдання 1.2: Кругова діаграма (13 секторів з виділенням) ---")
     task1_2_pie_chart(save=True, show=False)
-    print("  [OK] Збережено: images/task1_2_pie_chart.png")
+    print("  [OK] Збережено: images_lw2/task1_2_pie_chart.png")
 
     print("\n--- Завдання 1.3: Діаграма розкиду (58 точок з 6 типами маркерів) ---")
     task1_3_scatter_plot(save=True, show=False)
-    print("  [OK] Збережено: images/task1_3_scatter_plot.png")
+    print("  [OK] Збережено: images_lw2/task1_3_scatter_plot.png")
 
     print("\n--- Завдання 2.1: Базові графічні примітиви ---")
     task2_1_geometric_primitives(save=True, show=False)
-    print("  [OK] Збережено: images/task2_1_primitives.png")
+    print("  [OK] Збережено: images_lw2/task2_1_primitives.png")
 
     print("\n--- Завдання 2.2: 8-кутник з контуром-стрілочками та текстом ---")
     task2_2_ngon_arrows(save=True, show=False)
-    print("  [OK] Збережено: images/task2_2_octagon.png")
+    print("  [OK] Збережено: images_lw2/task2_2_octagon.png")
 
     print("\n--- Завдання 3.1: Візуалізація кривих а) та б) ---")
     task3_1_curves(save=True, show=False)
-    print("  [OK] Збережено: images/task3_1_curves.png")
+    print("  [OK] Збережено: images_lw2/task3_1_curves.png")
 
     print("\n--- Завдання 3.2: Крива другого порядку в полярній системі ---")
     task3_2_polar(save=True, show=False)
-    print("  [OK] Збережено: images/task3_2_polar.png")
+    print("  [OK] Збережено: images_lw2/task3_2_polar.png")
 
     print("\n--- Завдання 3.3: Кольорова гіпербола з підписом під кутом 58° ---")
     task3_3_color_hyperbola(save=True, show=False)
-    print("  [OK] Збережено: images/task3_3_color_hyperbola.png")
+    print("  [OK] Збережено: images_lw2/task3_3_color_hyperbola.png")
 
     print("\n--- Завдання 3.4: Графіки f(x) та g(x), точка перетину ---")
     task3_4_functions_and_intersection(save=True, show=False)
-    print("  [OK] Збережено: images/task3_4_subplots.png")
-    print("  [OK] Збережено: images/task3_4_combined.png")
+    print("  [OK] Збережено: images_lw2/task3_4_subplots.png")
+    print("  [OK] Збережено: images_lw2/task3_4_combined.png")
 
     print("\n" + "=" * 60)
     print("  ВСІ ЗАВДАННЯ ЛАБОРАТОРНОЇ РОБОТИ № 2 УСПІШНО ВИКОНАНО!")
