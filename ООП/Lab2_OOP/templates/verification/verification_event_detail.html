@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}<title>{{ verification_event.event_code }} - Event Log Detail</title>{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h2 mb-0">Event Log: {{ verification_event.event_code }}</h1>
+  <a href="{% url 'verification:verification-event-list' %}" class="btn btn-outline-secondary">
+    Back to Logs
+  </a>
+</div>
+
+<div class="row">
+  <div class="col-md-8 mb-4">
+    <div class="card shadow-sm">
+      <div class="card-header bg-light d-flex justify-content-between align-items-center">
+        <span class="fw-bold">Event Audit Record</span>
+        {% if verification_event.success %}
+          <span class="badge bg-success">Access Granted</span>
+        {% else %}
+          <span class="badge bg-danger">Access Denied</span>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Event Code:</span>
+            <strong>{{ verification_event.event_code }}</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Timestamp:</span>
+            <span>{{ verification_event.timestamp|date:"Y-m-d H:i:s" }}</span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Target User:</span>
+            {% if verification_event.user %}
+              <a href="{% url 'verification:employee-detail' pk=verification_event.user.pk %}">
+                {{ verification_event.user.username }} ({{ verification_event.user.first_name }} {{ verification_event.user.last_name }})
+              </a>
+            {% else %}
+              <span class="text-muted">Unidentified / None</span>
+            {% endif %}
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Access Point:</span>
+            {% if verification_event.access_point %}
+              <a href="{% url 'verification:access-point-detail' pk=verification_event.access_point.pk %}">
+                {{ verification_event.access_point.name }} ({{ verification_event.access_point.location }})
+              </a>
+            {% else %}
+              <span class="text-muted">N/A</span>
+            {% endif %}
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Sensor Device:</span>
+            {% if verification_event.sensor %}
+              <a href="{% url 'verification:sensor-device-detail' pk=verification_event.sensor.pk %}">
+                {{ verification_event.sensor.sensor_code }} ({{ verification_event.sensor.get_sensor_type_display }})
+              </a>
+            {% else %}
+              <span class="text-muted">N/A</span>
+            {% endif %}
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Biometric Match Score:</span>
+            <strong>{{ verification_event.match_score }}%</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Status Code:</span>
+            <code>{{ verification_event.status }}</code>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

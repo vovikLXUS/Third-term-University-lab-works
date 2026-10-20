@@ -1,6 +1,6 @@
 """
 Laboratory Work #2: Computer Graphics and Visualization.
-Topic: Adding transparency, cropping, and contrast adjustment of images.
+Topic: Adding transparency, cropping, and contrast adjustment of images_lw2.
 Author: Volodymyr Datsyshyn, Group IPZ-23.
 """
 from __future__ import annotations

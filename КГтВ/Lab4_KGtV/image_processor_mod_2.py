@@ -1,6 +1,6 @@
 """
 Laboratory Work #4: Computer Graphics and Visualization.
-Topic: Processing and analysis of color images: display, brightness analysis, histograms and color characteristics changes.
+Topic: Processing and analysis of color images_lw2: display, brightness analysis, histograms and color characteristics changes.
 Author: Volodymyr Datsyshyn, Group IPZ-23.
 """
 from __future__ import annotations
@@ -100,7 +100,7 @@ def merge_images(
     spacing: int = 0
 ) -> Image.Image:
     """
-    Merges two images either horizontally or vertically.
+    Merges two images_lw2 either horizontally or vertically.
     direction: 'horizontal' (or 'h') | 'vertical' (or 'v')
     resize_mode:
         - 'fit': proportionally scales the second image to match the dimension of the first image
@@ -109,7 +109,7 @@ def merge_images(
     align:
         - for horizontal: 'top', 'center', 'bottom'
         - for vertical: 'left', 'center', 'right'
-    spacing: optional blank gap between images in pixels
+    spacing: optional blank gap between images_lw2 in pixels
     """
     with Image.open(img1_path) as i1, Image.open(img2_path) as i2:
         img1 = i1.convert("RGBA")
@@ -336,7 +336,7 @@ def create_slideshow_gif(
     target_size: tuple[int, int] | None = None
 ) -> str:
     """
-    Creates an animated GIF slideshow from a sequence of images.
+    Creates an animated GIF slideshow from a sequence of images_lw2.
     Preserves aspect ratios by letterboxing onto a neat canvas.
     duration_sec: display duration per frame in seconds.
     loop: 0 means infinite loop.
@@ -387,10 +387,10 @@ def run_slideshow_cli(image_paths: Sequence[str], delay_sec: float = 1.0, max_cy
     """Non-GUI / headless console slideshow runner."""
     valid_paths = [p for p in image_paths if os.path.isfile(p)]
     if not valid_paths:
-        print("  [!] No images found for slideshow.")
+        print("  [!] No images_lw2 found for slideshow.")
         return
 
-    print(f"\n--- Running CLI Slideshow ({len(valid_paths)} images, delay={delay_sec}s) ---")
+    print(f"\n--- Running CLI Slideshow ({len(valid_paths)} images_lw2, delay={delay_sec}s) ---")
     for cycle in range(max_cycles):
         for idx, p in enumerate(valid_paths, start=1):
             with Image.open(p) as img:
@@ -415,7 +415,7 @@ def run_slideshow_gui(image_dir_or_files: str | Sequence[str], delay_sec: float 
         run_slideshow_cli(files, delay_sec=delay_sec)
         return
 
-    # Collect images
+    # Collect images_lw2
     if isinstance(image_dir_or_files, str) and os.path.isdir(image_dir_or_files):
         exts = ("*.png", "*.jpg", "*.jpeg", "*.bmp", "*.webp")
         files = []
@@ -428,7 +428,7 @@ def run_slideshow_gui(image_dir_or_files: str | Sequence[str], delay_sec: float 
         files = [f for f in image_dir_or_files if os.path.isfile(f)]
 
     if not files:
-        print("  [!] No valid images found to display.")
+        print("  [!] No valid images_lw2 found to display.")
         return
 
     root = tk.Tk()
@@ -569,7 +569,7 @@ def run_slideshow_gui(image_dir_or_files: str | Sequence[str], delay_sec: float 
 # LAB 1 & LAB 2 FOUNDATIONAL FUNCTIONS
 # Lab 1: Formats & Resizing
 def convert_formats(file_paths: list[str], formats: list[str], output_dir: str) -> None:
-    """Converts images to selected formats and compares file sizes (Lab 1)."""
+    """Converts images_lw2 to selected formats and compares file sizes (Lab 1)."""
     os.makedirs(output_dir, exist_ok=True)
     for path in file_paths:
         if not os.path.isfile(path):
@@ -584,7 +584,7 @@ def convert_formats(file_paths: list[str], formats: list[str], output_dir: str) 
 
 def resize_images(file_paths: list[str], output_dir: str, target_w: int | None = None,
                   target_h: int | None = None) -> None:
-    """Resizes images while preserving aspect ratio (Lab 1)."""
+    """Resizes images_lw2 while preserving aspect ratio (Lab 1)."""
     os.makedirs(output_dir, exist_ok=True)
     for path in file_paths:
         if not os.path.isfile(path):
@@ -945,7 +945,7 @@ def main() -> None:
         print("=" * 65)
         print("--= LAB 1: FORMATS & RESIZING =--")
         print(" 1. Convert image formats (JPG, PNG, BMP, WEBP)")
-        print(" 2. Resize images (proportional scaling)")
+        print(" 2. Resize images_lw2 (proportional scaling)")
         print("--= LAB 2: TRANSPARENCY, CROPPING & CONTRAST =--")
         print(" 3. Change transparency (putalpha)")
         print(" 4. Remove background color (Chroma Key)")
@@ -954,11 +954,11 @@ def main() -> None:
         print(" 7. Crop region (keep or remove)")
         print(" 8. Adjust contrast (NewY formula)")
         print("--= LAB 3: MERGE, WATERMARK & SLIDESHOW =--")
-        print(" 9. Merge two images (Horizontal / Vertical)")
+        print(" 9. Merge two images_lw2 (Horizontal / Vertical)")
         print("10. Add custom watermark (text, position, opacity, color, angle)")
         print("11. Add tiled watermark pattern (security grid)")
         print("12. Launch interactive Slideshow Player (GUI Tkinter)")
-        print("13. Export images to animated Slideshow GIF")
+        print("13. Export images_lw2 to animated Slideshow GIF")
         print("--= LAB 4: COLOR IMAGE ANALYSIS =--")
         print("14. Display original color image")
         print("15. Print brightness matrix (fragment + CSV export)")
@@ -1070,12 +1070,12 @@ def main() -> None:
             add_watermark(inp, out, text=txt, opacity=opac, tile=True)
 
         elif choice == "12":
-            folder = input("Enter folder path with images [default 'output_merge']: ").strip() or "output_merge"
+            folder = input("Enter folder path with images_lw2 [default 'output_merge']: ").strip() or "output_merge"
             delay = float(input("Enter slide delay in seconds [default 2.0]: ").strip() or "2.0")
             run_slideshow_gui(folder, delay_sec=delay)
 
         elif choice == "13":
-            folder = input("Enter folder path with images [default 'output_watermark']: ").strip() or "output_watermark"
+            folder = input("Enter folder path with images_lw2 [default 'output_watermark']: ").strip() or "output_watermark"
             out = input("Enter output GIF path [default 'output_slideshow/slideshow.gif']: ").strip() or "output_slideshow/slideshow.gif"
             delay = float(input("Enter frame duration in seconds [default 1.5]: ").strip() or "1.5")
             exts = ("*.png", "*.jpg", "*.jpeg")
