@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}<title>Parallel processing - Identity Verification System</title>{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Parallel processing</h1>
+    <p class="page-subtitle">
+      One query - the verification report per employee - executed sequentially
+      and in parallel with threads, a task pool and processes.
+      This machine has {{ cores }} logical cores.
+    </p>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-5">
+    <div class="panel panel-pad h-100">
+      <h2 class="h6 mb-3">Run the comparison</h2>
+      <form action="" method="post" novalidate>
+        {% csrf_token %}
+        {% include "includes/form_fields.html" %}
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Run and measure</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="panel panel-pad h-100">
+      <h2 class="h6 mb-2">How it is measured</h2>
+      <div class="detail-list">
+        <div class="detail-row">
+          <span class="detail-term">Sequential</span>
+          <span class="detail-value">one query over the whole table</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-term">Threads</span>
+          <span class="detail-value">a new threading.Thread per part of the table</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-term">Task pool</span>
+          <span class="detail-value">ThreadPoolExecutor - the counterpart of TPL</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-term">Processes</span>
+          <span class="detail-value">ProcessPoolExecutor - several CPU cores</span>
+        </div>
+      </div>
+      <p class="text-muted mt-3 mb-0" style="font-size:.85rem;">
+        The table is split by id into as many parts as there are workers. The
+        reported time is the median of the repeated runs on ready workers;
+        creating the pool and the first run are shown separately as start-up.
+      </p>
+    </div>
+  </div>
+</div>
+
+{% for dataset in datasets %}
+  <div class="panel mb-4" id="results-{{ dataset.alias }}">
+    <div class="panel-pad pb-0">
+      <h2 class="h6 mb-1">{{ dataset.label }}</h2>
+      <p class="text-muted mb-2" style="font-size:.9rem;">
+        {{ dataset.rows }} row{{ dataset.rows|pluralize }} in the event table
+        {% if dataset.runs %}
+          &middot; measured {{ dataset.runs.0.created_at|date:"Y-m-d H:i" }},
+          {{ dataset.runs.0.repeats }} run{{ dataset.runs.0.repeats|pluralize }} per strategy
+        {% endif %}
+      </p>
+    </div>
+    {% if dataset.runs %}
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>Strategy</th><th>Workers</th><th>Median, ms</th><th>Best, ms</th>
+              <th>Start-up, ms</th><th>Speed-up</th><th>Same result</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for run in dataset.runs %}
+              <tr {% if run.pk == dataset.fastest_pk %}class="table-success"{% endif %}>
+                <td>{{ run.get_strategy_display }}</td>
+                <td>{{ run.workers }}</td>
+                <td>{{ run.median_ms|floatformat:2 }}</td>
+                <td>{{ run.best_ms|floatformat:2 }}</td>
+                <td>{{ run.startup_ms|floatformat:1 }}</td>
+                <td>
+                  <span class="badge {% if run.speedup > 1.05 %}bg-success{% elif run.speedup < 0.95 %}bg-danger{% else %}bg-secondary{% endif %}">
+                    {{ run.speedup|floatformat:2 }}&times;
+                  </span>
+                </td>
+                <td>{% if run.identical %}yes{% else %}<strong class="text-danger">NO</strong>{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-muted panel-pad mb-0">
+        {% if dataset.rows %}Not measured yet.{% else %}The database is empty: run
+        <code>python manage.py seed_events --database {{ dataset.alias }}</code>.{% endif %}
+      </p>
+    {% endif %}
+  </div>
+{% endfor %}
+
+{% if report %}
+  <div class="panel" id="query-result">
+    <div class="panel-pad pb-0">
+      <h2 class="h6 mb-1">Result of the query ({{ report_dataset }})</h2>
+      <p class="text-muted mb-2" style="font-size:.9rem;">
+        Employees ordered by the share of rejected attempts; every strategy returned these rows.
+      </p>
+    </div>
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead>
+          <tr>
+            <th>Employee</th><th>Attempts</th><th>Rejected</th><th>Rejected, %</th>
+            <th>Average match</th><th>Min</th><th>Max</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in report %}
+            <tr>
+              <td>{{ row.username }}</td>
+              <td>{{ row.attempts }}</td>
+              <td>{{ row.failures }}</td>
+              <td>{{ row.failure_rate|floatformat:2 }}</td>
+              <td>{{ row.avg_score|floatformat:2 }}</td>
+              <td>{{ row.min_score|floatformat:1 }}</td>
+              <td>{{ row.max_score|floatformat:1 }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

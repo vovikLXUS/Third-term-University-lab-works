@@ -1,0 +1,903 @@
+/* ===========================================================================
+   Identity Verification System — інтерфейс користувача (лабораторна робота 4)
+   Мінімалістична тема поверх Bootstrap 5: нейтральна палітра, один акцентний
+   колір, спокійні межі й тіні, однакові відступи на всіх сторінках.
+   =========================================================================== */
+
+:root {
+    --ink: #1b1f24;
+    --ink-soft: #3d444d;
+    --muted: #6b7280;
+    --line: #e4e7eb;
+    --line-strong: #d3d8de;
+    --surface: #ffffff;
+    --canvas: #f6f7f9;
+    --accent: #2563eb;
+    --accent-dark: #1d4ed8;
+    --accent-soft: #eaf0fe;
+    --danger: #b42318;
+    --danger-soft: #fdeceb;
+    --success: #0c7a43;
+    --success-soft: #e7f5ed;
+    --warning: #9a6700;
+    --warning-soft: #fdf4e3;
+    --radius: 10px;
+    --radius-sm: 7px;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .05);
+    --shadow-lg: 0 4px 16px rgba(16, 24, 40, .07);
+
+    --bs-primary: #2563eb;
+    --bs-link-color: #2563eb;
+    --bs-link-hover-color: #1d4ed8;
+    --bs-border-color: #e4e7eb;
+    --bs-body-color: #1b1f24;
+}
+
+/* ------------------------------------------------------------------ базове */
+body {
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--ink);
+    letter-spacing: -.01em;
+    font-weight: 600;
+}
+
+a {
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+code {
+    background: var(--canvas);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: .05rem .3rem;
+    color: var(--ink-soft);
+    font-size: .86em;
+}
+
+/* --------------------------------------------------------------- структура */
+.app-topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: .7rem 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+
+.app-brand {
+    font-weight: 650;
+    font-size: 1.02rem;
+    color: var(--ink);
+    letter-spacing: -.015em;
+}
+
+.app-brand:hover {
+    text-decoration: none;
+    color: var(--accent);
+}
+
+.app-brand-mark {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--accent);
+    margin-right: .55rem;
+    vertical-align: middle;
+}
+
+.app-user {
+    color: var(--muted);
+    font-size: .88rem;
+}
+
+.app-user strong {
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.app-shell {
+    padding: 1.6rem 1.5rem 3rem;
+}
+
+.app-main {
+    min-width: 0;
+}
+
+/* ---------------------------------------------------------------- бокове меню */
+.app-nav {
+    position: sticky;
+    top: 4.6rem;
+}
+
+.app-nav-title {
+    font-size: .72rem;
+    font-weight: 650;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 .75rem .45rem;
+}
+
+.app-nav-group + .app-nav-group {
+    margin-top: 1.4rem;
+}
+
+.app-nav-link {
+    display: block;
+    padding: .46rem .75rem;
+    border-radius: var(--radius-sm);
+    color: var(--ink-soft);
+    font-size: .93rem;
+    border-left: 2px solid transparent;
+}
+
+.app-nav-link:hover {
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.app-nav-link.is-active {
+    background: var(--accent-soft);
+    border-left-color: var(--accent);
+    color: var(--accent-dark);
+    font-weight: 600;
+}
+
+/* ---------------------------------------------------------- заголовок сторінки */
+.page-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+}
+
+.page-title {
+    font-size: 1.5rem;
+    font-weight: 650;
+    margin: 0;
+}
+
+.page-subtitle {
+    color: var(--muted);
+    font-size: .92rem;
+    margin: .25rem 0 0;
+}
+
+/* --------------------------------------------------------------------- картки */
+.card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.card.shadow-sm {
+    box-shadow: var(--shadow) !important;
+}
+
+.card-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: .85rem 1.15rem;
+    font-weight: 600;
+}
+
+.panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.panel-pad {
+    padding: 1.25rem 1.35rem;
+}
+
+/* Плитка з числом на головній сторінці */
+.stat-card {
+    display: block;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.2rem;
+    height: 100%;
+    color: inherit;
+    transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+
+.stat-card:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-lg);
+    text-decoration: none;
+    transform: translateY(-1px);
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: .82rem;
+    font-weight: 500;
+    letter-spacing: .01em;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 650;
+    line-height: 1.15;
+    margin: .3rem 0 .15rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.stat-link {
+    color: var(--accent);
+    font-size: .85rem;
+}
+
+/* -------------------------------------------------------------------- таблиці */
+.table {
+    --bs-table-bg: var(--surface);
+    margin-bottom: 0;
+    color: var(--ink-soft);
+    font-size: .92rem;
+}
+
+.table > thead > tr > th {
+    background: #fafbfc;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .76rem;
+    font-weight: 650;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: .7rem .85rem;
+    white-space: nowrap;
+}
+
+.table > tbody > tr > td {
+    border-bottom: 1px solid var(--line);
+    padding: .68rem .85rem;
+    vertical-align: middle;
+}
+
+.table > tbody > tr:last-child > td {
+    border-bottom: 0;
+}
+
+.table-hover > tbody > tr:hover > * {
+    background-color: #fafbfc;
+}
+
+.table-bordered > :not(caption) > * > * {
+    border-width: 0 0 1px 0;
+}
+
+.table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+}
+
+.table-wrap .table-responsive {
+    border-radius: var(--radius);
+}
+
+.cell-key {
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.cell-muted {
+    color: var(--muted);
+}
+
+/* -------------------------------------------------------------------- кнопки */
+.btn {
+    border-radius: var(--radius-sm);
+    font-size: .9rem;
+    font-weight: 500;
+    padding: .42rem .9rem;
+}
+
+.btn:focus,
+.btn:focus-visible {
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .18);
+}
+
+.btn-sm {
+    font-size: .82rem;
+    padding: .25rem .6rem;
+}
+
+.btn-primary {
+    background-color: var(--accent);
+    border-color: var(--accent);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background-color: var(--accent-dark);
+    border-color: var(--accent-dark);
+}
+
+.btn-secondary {
+    background-color: var(--surface);
+    border-color: var(--line-strong);
+    color: var(--ink-soft);
+}
+
+.btn-secondary:hover {
+    background-color: var(--canvas);
+    border-color: var(--muted);
+    color: var(--ink);
+}
+
+.btn-success {
+    background-color: var(--success);
+    border-color: var(--success);
+}
+
+.btn-success:hover {
+    background-color: #0a6639;
+    border-color: #0a6639;
+}
+
+.btn-danger {
+    background-color: var(--danger);
+    border-color: var(--danger);
+}
+
+.btn-danger:hover {
+    background-color: #9a1e15;
+    border-color: #9a1e15;
+}
+
+.btn-outline-primary {
+    color: var(--accent);
+    border-color: #bfd1fb;
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--accent);
+    border-color: var(--accent);
+}
+
+.btn-outline-secondary {
+    color: var(--ink-soft);
+    border-color: var(--line-strong);
+}
+
+.btn-outline-secondary:hover {
+    background-color: var(--canvas);
+    border-color: var(--muted);
+    color: var(--ink);
+}
+
+.btn-outline-danger {
+    color: var(--danger);
+    border-color: #f1c4c0;
+}
+
+.btn-outline-danger:hover {
+    background-color: var(--danger);
+    border-color: var(--danger);
+}
+
+/* Дії в рядку таблиці */
+.row-actions {
+    display: flex;
+    gap: .35rem;
+    flex-wrap: wrap;
+}
+
+/* --------------------------------------------------------------------- форми */
+.form-label {
+    font-size: .86rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-bottom: .32rem;
+}
+
+.form-required {
+    color: var(--danger);
+    margin-left: .15rem;
+}
+
+.form-control,
+.form-select,
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="search"],
+input[type="url"],
+input[type="date"],
+input[type="datetime-local"],
+select,
+textarea {
+    width: 100%;
+    background-color: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+    font-size: .92rem;
+    padding: .46rem .7rem;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.form-control::placeholder,
+input::placeholder,
+textarea::placeholder {
+    color: #9aa1ab;
+}
+
+.form-control:focus,
+.form-select:focus,
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .14);
+    outline: none;
+}
+
+.form-select,
+select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236b7280' stroke-width='1.6'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right .6rem center;
+    background-size: 15px;
+    padding-right: 2rem;
+}
+
+textarea,
+textarea.form-control {
+    min-height: 7rem;
+    line-height: 1.5;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .85rem;
+}
+
+input[type="checkbox"].form-check-input {
+    width: 1.05rem;
+    height: 1.05rem;
+    border: 1px solid var(--line-strong);
+    margin-top: .18rem;
+}
+
+input[type="checkbox"].form-check-input:checked {
+    background-color: var(--accent);
+    border-color: var(--accent);
+}
+
+.form-check-label {
+    font-size: .92rem;
+    color: var(--ink-soft);
+    margin-left: .1rem;
+}
+
+.form-text {
+    font-size: .82rem;
+    color: var(--muted);
+}
+
+.form-field + .form-field {
+    margin-top: 1.05rem;
+}
+
+.form-error {
+    color: var(--danger);
+    font-size: .83rem;
+    margin-top: .3rem;
+}
+
+.form-error ul,
+.errorlist {
+    list-style: none;
+    margin: .3rem 0 0;
+    padding: 0;
+    color: var(--danger);
+    font-size: .83rem;
+}
+
+.form-actions {
+    display: flex;
+    gap: .6rem;
+    align-items: center;
+    margin-top: 1.5rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--line);
+}
+
+/* Панель пошуку над таблицею */
+.toolbar {
+    display: flex;
+    gap: .5rem;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+}
+
+.toolbar .search-input {
+    max-width: 320px;
+}
+
+/* -------------------------------------------------------------------- значки */
+.badge {
+    font-weight: 600;
+    font-size: .74rem;
+    letter-spacing: .02em;
+    padding: .3rem .55rem;
+    border-radius: 999px;
+}
+
+.badge.bg-success {
+    background-color: var(--success-soft) !important;
+    color: var(--success);
+}
+
+.badge.bg-danger {
+    background-color: var(--danger-soft) !important;
+    color: var(--danger);
+}
+
+.badge.bg-warning {
+    background-color: var(--warning-soft) !important;
+    color: var(--warning);
+}
+
+.badge.bg-secondary,
+.badge.bg-dark {
+    background-color: var(--canvas) !important;
+    color: var(--ink-soft);
+    border: 1px solid var(--line);
+}
+
+.badge.bg-primary,
+.badge.bg-info {
+    background-color: var(--accent-soft) !important;
+    color: var(--accent-dark);
+}
+
+/* ---------------------------------------------------------- опис запису (картка) */
+.detail-list {
+    margin: 0;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1.5rem;
+    padding: .62rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.detail-row:last-child {
+    border-bottom: 0;
+}
+
+.detail-term {
+    color: var(--muted);
+    font-size: .88rem;
+}
+
+.detail-value {
+    font-weight: 500;
+    text-align: right;
+}
+
+.list-group-item {
+    border-color: var(--line);
+    padding: .62rem .9rem;
+    font-size: .93rem;
+}
+
+/* ------------------------------------------------------------ повідомлення */
+.alert {
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    font-size: .92rem;
+    padding: .75rem 1rem;
+}
+
+.alert-success {
+    background: var(--success-soft);
+    border-color: #bfe3cf;
+    color: var(--success);
+}
+
+.alert-danger, .alert-error {
+    background: var(--danger-soft);
+    border-color: #f3c7c3;
+    color: var(--danger);
+}
+
+.alert-warning {
+    background: var(--warning-soft);
+    border-color: #f0dcb4;
+    color: var(--warning);
+}
+
+.alert-info {
+    background: var(--accent-soft);
+    border-color: #c9dafc;
+    color: var(--accent-dark);
+}
+
+.alert-secondary {
+    background: var(--surface);
+    border-color: var(--line);
+    color: var(--ink-soft);
+}
+
+/* ---------------------------------------------------------------- порожньо */
+.empty-state {
+    background: var(--surface);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius);
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    color: var(--muted);
+}
+
+.empty-state p {
+    margin-bottom: 1rem;
+}
+
+/* ------------------------------------------------------------- пагінація */
+.pagination {
+    gap: .3rem;
+}
+
+.page-link {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    color: var(--ink-soft);
+    font-size: .86rem;
+    padding: .33rem .7rem;
+}
+
+.page-link:hover {
+    background: var(--surface);
+    border-color: var(--line-strong);
+    color: var(--ink);
+}
+
+.page-item.active .page-link {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+
+.page-item.disabled .page-link {
+    background: transparent;
+    border-color: var(--line);
+    color: #b2b8c0;
+}
+
+/* ------------------------------------------------------------ сторінка входу */
+.auth-wrap {
+    max-width: 400px;
+    margin: 4rem auto;
+}
+
+.auth-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    padding: 1.9rem;
+}
+
+.auth-hint {
+    background: var(--canvas);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: .8rem .9rem;
+    font-size: .84rem;
+    color: var(--muted);
+    margin-top: 1.4rem;
+}
+
+.auth-hint div + div {
+    margin-top: .2rem;
+}
+
+/* ------------------------------------------------------------------ дрібне */
+.text-muted {
+    color: var(--muted) !important;
+}
+
+hr {
+    border-color: var(--line);
+    opacity: 1;
+}
+
+@media (max-width: 767.98px) {
+    .app-shell {
+        padding: 1.1rem .9rem 2.5rem;
+    }
+
+    .app-nav {
+        position: static;
+    }
+}
+
+/* Кнопки дій усередині рядка таблиці */
+.table td .btn + .btn {
+    margin-left: .3rem;
+}
+
+/* Остання колонка таблиці — дії над записом: кнопки в один рядок */
+.table th:last-child,
+.table td:last-child {
+    white-space: nowrap;
+    width: 1%;
+}
+
+/* Підтвердження видалення: попередження без кричущого кольору */
+.card.border-danger {
+    border-color: #f1c4c0 !important;
+}
+
+.card-header.bg-danger {
+    background: var(--danger-soft) !important;
+    color: var(--danger) !important;
+    border-bottom-color: #f3c7c3;
+}
+
+/* ===========================================================================
+   Сторінка Analytics — запити ORM з лабораторної роботи 3 у новому інтерфейсі
+   =========================================================================== */
+
+/* Заголовок категорії запитів */
+.section-head {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin: 1.6rem 0 .8rem;
+    padding-bottom: .45rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.section-title {
+    margin: 0;
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+/* Картка одного запиту */
+.query-card {
+    display: flex;
+    flex-direction: column;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.query-card.is-write {
+    border-color: #f1c4c0;
+}
+
+.query-card.is-active {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-lg);
+}
+
+.query-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .6rem;
+    margin-bottom: .35rem;
+}
+
+.query-title {
+    margin: 0;
+    font-size: .98rem;
+    font-weight: 600;
+}
+
+.query-purpose {
+    margin: 0 0 .7rem;
+    color: var(--muted);
+    font-size: .88rem;
+}
+
+/* Перелік застосованих конструкцій ORM */
+.technique-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem;
+    margin-bottom: .9rem;
+}
+
+.technique {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--canvas);
+    padding: .1rem .4rem;
+    color: var(--ink-soft);
+    font-size: .76rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Код ORM і згенерований SQL */
+.code-block {
+    margin: 0;
+    padding: .7rem .8rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--canvas);
+    color: var(--ink-soft);
+    font-size: .78rem;
+    line-height: 1.5;
+    white-space: pre;
+    overflow-x: auto;
+}
+
+.code-caption {
+    margin: .7rem 0 .3rem;
+    color: var(--muted);
+    font-size: .8rem;
+}
+
+/* Панель результату */
+.result-panel {
+    overflow: hidden;
+}
+
+.result-panel.is-write {
+    border-color: #f1c4c0;
+}
+
+.result-head {
+    padding: 1rem 1.1rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.result-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem .9rem;
+    color: var(--muted);
+    font-size: .84rem;
+}
+
+.result-meta strong {
+    color: var(--ink);
+}
+
+.result-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    padding: .8rem 1.1rem;
+    border-top: 1px solid var(--line);
+    background: var(--canvas);
+}
+
+.result-code {
+    padding: 0 1.1rem 1.1rem;
+}

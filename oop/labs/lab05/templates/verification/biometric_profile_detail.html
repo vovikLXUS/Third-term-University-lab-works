@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}<title>{{ biometric_profile.profile_code }} - Biometric Profile Detail</title>{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">Biometric Profile: {{ biometric_profile.profile_code }}</h1>
+  <div>
+    {% if user.role == 'ADMIN' or user.is_superuser %}
+      <a href="{% url 'verification:biometric-profile-update' pk=biometric_profile.pk %}" class="btn btn-secondary">
+        Update Profile
+      </a>
+      <a href="{% url 'verification:biometric-profile-delete' pk=biometric_profile.pk %}" class="btn btn-danger ms-2">
+        Delete Profile
+      </a>
+    {% endif %}
+    <a href="{% url 'verification:biometric-profile-list' %}" class="btn btn-outline-secondary ms-2">
+      Back to List
+    </a>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-6 mb-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-light fw-bold">Profile Details</div>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Profile Code:</span>
+            <strong>{{ biometric_profile.profile_code }}</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Associated User:</span>
+            <a href="{% url 'verification:employee-detail' pk=biometric_profile.user.pk %}">
+              {{ biometric_profile.user.username }} ({{ biometric_profile.user.first_name }} {{ biometric_profile.user.last_name }})
+            </a>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Status:</span>
+            {% if biometric_profile.status == 'ACTIVE' %}
+              <span class="badge bg-success">Active</span>
+            {% elif biometric_profile.status == 'BLOCKED' %}
+              <span class="badge bg-danger">Blocked</span>
+            {% else %}
+              <span class="badge bg-warning text-dark">{{ biometric_profile.get_status_display }}</span>
+            {% endif %}
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Last Updated:</span>
+            <span>{{ biometric_profile.updated_at|date:"Y-m-d H:i" }}</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 mb-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-light d-flex justify-content-between align-items-center">
+        <span class="fw-bold">Associated Templates ({{ biometric_profile.templates.count }})</span>
+        {% if user.role == 'ADMIN' or user.is_superuser %}
+          <a href="{% url 'verification:biometric-template-create' %}" class="btn btn-sm btn-outline-primary">
+            + Add Template
+          </a>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        {% if biometric_profile.templates.all %}
+          <ul class="list-group list-group-flush">
+            {% for template in biometric_profile.templates.all %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                  <a href="{% url 'verification:biometric-template-detail' pk=template.pk %}" class="fw-bold">
+                    {{ template.template_code }}
+                  </a>
+                  <span class="badge bg-secondary ms-1">{{ template.get_biometry_type_display }}</span>
+                </div>
+                <span class="text-muted small">Quality: {{ template.quality_score }}%</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted">No biometric templates registered for this profile yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

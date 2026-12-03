@@ -1,0 +1,154 @@
+ЛАБОРАТОРНА РОБОТА № 5 — CRUD, ACID, ПОВНОТА ФУНКЦІОНАЛУ
+Що змінилося відносно Lab4_OOP
+================================================================
+
+Основа: копія Lab4_OOP (Django, SQLite, застосунок verification).
+Звіт: docs/review/Лаб5_ООП_звіт.docx, знімки: docs/assets/lab5/.
+Тести: python manage.py test — 114 (50 з попередніх робіт + 64 нових).
+
+
+1. ПОВНОТА ФУНКЦІОНАЛУ (за діаграмами ЛР 1)
+----------------------------------------------------------------
+Реалізовано прецеденти, яких не було:
+
+- Верифікація особи — /verify/ і /verify/pin/.
+  Кроки діаграми діяльності: перевірка точки доступу й сенсора ->
+  якість сканування (повтор, після вичерпання спроб — скасування) ->
+  пошук профілю та шаблону потрібного типу -> рішення за рівнем збігу:
+  >= 95 % доступ надано, < 80 % відмова, між ними — запит PIN-коду.
+  Кожна завершена сесія записується в журнал подій.
+  Показники сенсора (якість, збіг) вводяться у формі вручну —
+  реального обладнання немає.
+
+- Реєстрація гостя — /register/.
+  Обліковий запис, біометричний профіль (статус Pending) і перший
+  шаблон створюються однією транзакцією. Зразок зберігається як SHA-256.
+
+- Оновлення біоданих користувачем — /my-biometrics/.
+
+- Налаштування системи — /settings/ (лише адміністратор):
+  пороги схвалення і PIN, мінімальна якість скану, кількість спроб.
+
+- Роль «Технік» і калібрування сенсора
+  (POST /sensor-devices/<id>/calibrate/).
+
+- Зміна пароля (/accounts/password_change/) і оформлена сторінка 403.
+
+Не реалізовано: окремий програмний інтерфейс для зовнішньої системи
+контролю доступу («Запит на відкриття дверей»).
+
+
+2. CRUD
+----------------------------------------------------------------
+- Повний цикл Create/Read/Update/Delete для шести таблиць перевірено
+  тестами через веб-інтерфейс.
+- Таблиця SystemSettings має лише читання й оновлення (один рядок).
+- Сторінка підтвердження вилучення показує, скільки пов'язаних записів
+  буде вилучено каскадно і скільки подій втратять посилання.
+- Заборонено: вилучити власний обліковий запис, вилучити останнього
+  активного адміністратора, зняти з нього роль або деактивувати.
+
+
+3. ACID
+----------------------------------------------------------------
+Atomicity
+- ATOMIC_REQUESTS = True: кожен HTTP-запит — одна транзакція.
+- Складені операції в services.py позначені transaction.atomic.
+- Команда seed_data виконується в одній транзакції.
+- orm_runner.py: запит аналітики має власну точку збереження.
+
+Consistency
+- Валідатори: рівень збігу та якість 0..100, PIN 4–10 цифр,
+  роздільна здатність 100..10000.
+- Обмеження в базі: CHECK на діапазони, CHECK узгодженості success
+  зі статусом, CHECK на статуси профілю й точки доступу,
+  UNIQUE (profile, biometry_type), CHECK одного рядка налаштувань,
+  CHECK pin_threshold < approve_threshold.
+- VerificationEvent.clean(): сенсор має належати точці доступу події.
+- Статус події — перелік (choices) замість довільного тексту.
+- Міграція 0003_lab5_integrity спершу нормалізує старі рядки,
+  потім додає обмеження.
+
+Isolation
+- transaction_mode = IMMEDIATE, timeout = 20.
+- Оптимістичне блокування: поле version у всіх моделях, приховане
+  поле у формах редагування, перевірка одним UPDATE ... WHERE version.
+- verify_identity перечитує стан сенсора всередині транзакції.
+
+Durability
+- PRAGMA journal_mode = WAL, synchronous = FULL, foreign_keys = ON.
+
+
+4. РОЛІ
+----------------------------------------------------------------
+- Права описано властивостями CustomUser: is_admin_role, can_audit,
+  can_service_equipment, can_view_all_biometrics.
+- Нова роль TECHNICIAN: калібрує сенсори і редагує лише їхні робочі
+  параметри (роздільна здатність, ознака зв'язку).
+- Працівник і технік бачать лише власні біометричні профілі й шаблони
+  (чужі — 404). Аудитор і адміністратор бачать усі.
+- Виправлено умову показу розділу Security в боковому меню.
+
+
+5. ЗМІНИ У ФАЙЛАХ
+----------------------------------------------------------------
+Нові файли
+  verification/services.py                 бізнес-операції (верифікація,
+                                           реєстрація, біодані, калібрування)
+  verification/tests_lab5.py               64 тести
+  verification/migrations/0003_lab5_integrity.py
+  templates/verification/verify.html
+  templates/verification/verify_pin.html
+  templates/verification/my_biometrics.html
+  templates/verification/system_settings_form.html
+  templates/registration/register.html
+  templates/registration/password_change_form.html
+  templates/registration/password_change_done.html
+  templates/includes/delete_impact.html
+  templates/403.html
+
+Змінені файли
+  verification/models.py      VersionedModel, роль TECHNICIAN, властивості
+                              прав, валідатори, обмеження, clean(),
+                              поля resolution і last_calibrated_at,
+                              модель SystemSettings
+  verification/forms.py       VersionedFormMixin, захист останнього
+                              адміністратора, SensorServiceForm, форми
+                              верифікації, PIN, реєстрації, біоданих,
+                              налаштувань
+  verification/views.py       домішки ролей, OptimisticLockMixin,
+                              DeleteImpactMixin, OwnBiometricsMixin,
+                              подання verify, verify_pin, register,
+                              my_biometrics, sensor_calibrate,
+                              SystemSettingsUpdateView
+  verification/urls.py        шість нових маршрутів
+  verification/admin.py       SystemSettings в адмінці
+  verification/orm_runner.py  точка збереження для запитів на читання
+  verification/tests.py       поле resolution у тесті створення сенсора
+  verification/management/commands/seed_data.py
+                              обліковий запис техніка, транзакція
+  verification_system/settings.py
+                              параметри ACID, швидке хешування в тестах
+  templates/includes/sidebar.html      нові розділи меню
+  templates/includes/form_fields.html  приховані поля
+  templates/registration/login.html    кнопка Register, тестові акаунти
+  templates/verification/index.html    кнопка верифікації, перелік прав
+  templates/verification/employee_detail.html
+  templates/verification/employee_confirm_delete.html
+  templates/verification/sensor_device_detail.html
+  templates/verification/*_confirm_delete.html (5 файлів)
+
+
+6. ТЕСТОВІ ОБЛІКОВІ ЗАПИСИ
+----------------------------------------------------------------
+  admin / admin123                 адміністратор
+  auditor / auditor123             аудитор безпеки
+  technician / technician123       технік (новий)
+  ivan.datsyshyn / employee123     працівник (і решта працівників)
+
+
+7. ВІДОМІ ОБМЕЖЕННЯ
+----------------------------------------------------------------
+- Показники сенсора симулюються.
+- PIN-код зберігається відкритим текстом (як і в ЛР 4).
+- Через IMMEDIATE разом з ATOMIC_REQUESTS запити виконуються по одному.

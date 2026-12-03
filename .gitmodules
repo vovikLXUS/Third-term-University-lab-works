@@ -1,0 +1,6 @@
+[submodule "atopr/cryptarc"]
+	path = atopr/cryptarc
+	url = https://github.com/vovikLXUS/cryptarc.git
+[submodule "kgtv/stem-project/heatmap"]
+	path = kgtv/stem-project/heatmap
+	url = https://github.com/snpkhy/heatmap.git

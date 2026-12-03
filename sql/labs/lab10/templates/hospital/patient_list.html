@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}<title>Пацієнти — HospitalDB</title>{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 mb-0">Пацієнти</h1>
+    <span class="text-muted small">Знайдено записів: {{ total_count }}</span>
+  </div>
+  <a href="{% url 'hospital:patient-create' %}" class="btn btn-primary">+ Додати пацієнта</a>
+</div>
+
+<form method="get" action="" class="row g-2 mb-4 align-items-center">
+  <div class="col-auto flex-grow-1" style="max-width: 420px;">{{ search_form.q }}</div>
+  <div class="col-auto"><button type="submit" class="btn btn-secondary">Пошук</button></div>
+  {% if search_query %}
+    <div class="col-auto">
+      <a href="{% url 'hospital:patient-list' %}" class="btn btn-outline-secondary">Скинути</a>
+    </div>
+  {% endif %}
+</form>
+
+{% if patient_list %}
+  <div class="table-responsive">
+    <table class="table table-hover table-bordered bg-white align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>ПІБ</th>
+          <th class="text-center">Вік</th>
+          <th>Стать</th>
+          <th>Місто</th>
+          <th>Адреса</th>
+          <th>Лікар</th>
+          <th>Дії</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for patient in patient_list %}
+          <tr>
+            <td>{{ patient.id }}</td>
+            <td>
+              <a href="{% url 'hospital:patient-detail' pk=patient.pk %}" class="fw-semibold text-decoration-none">
+                {{ patient.full_name }}
+              </a>
+            </td>
+            <td class="text-center">{{ patient.age }}</td>
+            <td>
+              {% if patient.gender == 'Чоловіча' %}
+                <span class="badge bg-primary">{{ patient.gender }}</span>
+              {% else %}
+                <span class="badge bg-danger">{{ patient.gender }}</span>
+              {% endif %}
+            </td>
+            <td>{{ patient.city }}</td>
+            <td class="text-muted small">{{ patient.address }}</td>
+            <td>
+              <a href="{% url 'hospital:doctor-detail' pk=patient.doctor.pk %}" class="text-decoration-none">
+                {{ patient.doctor.short_name }}
+              </a>
+            </td>
+            <td class="table-actions">
+              <a href="{% url 'hospital:patient-detail' pk=patient.pk %}" class="btn btn-sm btn-outline-primary">Картка</a>
+              <a href="{% url 'hospital:patient-update' pk=patient.pk %}" class="btn btn-sm btn-outline-secondary">Змінити</a>
+              <a href="{% url 'hospital:patient-delete' pk=patient.pk %}" class="btn btn-sm btn-outline-danger">Видалити</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% include "includes/pagination.html" %}
+{% else %}
+  <p class="text-muted">Пацієнтів не знайдено.</p>
+{% endif %}
+{% endblock %}

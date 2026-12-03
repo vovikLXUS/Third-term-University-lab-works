@@ -1,5 +1,5 @@
 # =====================================================================
-# Git ignore file for Python & Academic Project (ЙОПІ)
+# Git ignore file for the whole semester (2 курс 1 семестр)
 # =====================================================================
 
 # --- Virtual Environments ---
@@ -64,3 +64,16 @@ $RECYCLE.BIN/
 db.sqlite3
 
 generate_report.py
+
+# --- Databases (local Django/SQLite state, benchmarks) ---
+*.sqlite3
+
+# --- Tool caches ---
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# --- .NET / benchmark build output (if anything outside submodules) ---
+[Bb]in/
+[Oo]bj/
+BenchmarkDotNet.Artifacts/

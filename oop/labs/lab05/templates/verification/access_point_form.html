@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}
+  <title>{{ object|yesno:"Edit,New" }} Access Point - Identity Verification System</title>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-lg-7 col-xl-6">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">{{ object|yesno:"Edit,New" }} Access Point</h1>
+        <p class="page-subtitle">A controlled entry point where verification takes place.</p>
+      </div>
+    </div>
+
+    <div class="panel panel-pad">
+      <form action="" method="post" novalidate>
+        {% csrf_token %}
+        {% include "includes/form_fields.html" %}
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">
+            {{ object|yesno:"Save changes,Create record" }}
+          </button>
+          <a href="{% url 'verification:access-point-list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

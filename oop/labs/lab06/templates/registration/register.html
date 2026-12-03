@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}<title>Registration - Identity Verification System</title>{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7 col-xl-6">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Registration</h1>
+        <p class="page-subtitle">
+          Create an account and enrol the first biometric template. The account,
+          the biometric profile and the template are saved together: if the scan
+          is rejected, nothing is created.
+        </p>
+      </div>
+    </div>
+
+    <div class="panel panel-pad">
+      <form action="" method="post" novalidate>
+        {% csrf_token %}
+        {% include "includes/form_fields.html" %}
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Register</button>
+          <a href="{% url 'login' %}" class="btn btn-secondary">I already have an account</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

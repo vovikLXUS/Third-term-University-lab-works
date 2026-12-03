@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}<title>{{ sensor_device.sensor_code }} - Sensor Device Detail</title>{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">Sensor Device: {{ sensor_device.sensor_code }}</h1>
+  <div>
+    {% if user.can_service_equipment %}
+      <form action="{% url 'verification:sensor-calibrate' pk=sensor_device.pk %}" method="post" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">Calibrate</button>
+      </form>
+      <a href="{% url 'verification:sensor-device-update' pk=sensor_device.pk %}" class="btn btn-secondary ms-2">
+        Update Sensor
+      </a>
+    {% endif %}
+    {% if user.is_admin_role %}
+      <a href="{% url 'verification:sensor-device-delete' pk=sensor_device.pk %}" class="btn btn-danger ms-2">
+        Delete Sensor
+      </a>
+    {% endif %}
+    <a href="{% url 'verification:sensor-device-list' %}" class="btn btn-outline-secondary ms-2">
+      Back to List
+    </a>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-6 mb-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-light fw-bold">Sensor Information</div>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Sensor Code:</span>
+            <strong>{{ sensor_device.sensor_code }}</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Sensor Type:</span>
+            <span class="badge bg-secondary">{{ sensor_device.get_sensor_type_display }}</span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Attached Access Point:</span>
+            <a href="{% url 'verification:access-point-detail' pk=sensor_device.access_point.pk %}">
+              {{ sensor_device.access_point.name }} ({{ sensor_device.access_point.point_code }})
+            </a>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Resolution:</span>
+            <span>{{ sensor_device.resolution }} dpi</span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Last Calibrated:</span>
+            <span>{{ sensor_device.last_calibrated_at|date:"Y-m-d H:i"|default:"Never" }}</span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Operating Status:</span>
+            {% if sensor_device.is_online %}
+              <span class="badge bg-success">Online</span>
+            {% else %}
+              <span class="badge bg-danger">Offline</span>
+            {% endif %}
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

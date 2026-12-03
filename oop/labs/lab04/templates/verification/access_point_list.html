@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}<title>Access Points - Identity Verification System</title>{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Access Point List</h1>
+    <p class="page-subtitle">Controlled entry points of the facility</p>
+  </div>
+  {% if user.role == 'ADMIN' or user.is_superuser %}
+    <a href="{% url 'verification:access-point-create' %}" class="btn btn-primary">
+      + Create access point
+    </a>
+  {% endif %}
+</div>
+
+<form method="get" action="" class="toolbar">
+  <div class="col-auto flex-grow-1" style="max-width: 400px;">
+    {{ search_form.name }}
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-secondary">Search</button>
+  </div>
+  {% if request.GET.name %}
+    <div class="col-auto">
+      <a href="{% url 'verification:access-point-list' %}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  {% endif %}
+</form>
+
+{% if access_point_list %}
+  <div class="table-wrap">
+    <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>Point Code</th>
+          <th>Name</th>
+          <th>Location</th>
+          <th>Status</th>
+          <th>Sensors</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for point in access_point_list %}
+          <tr>
+            <td>{{ point.id }}</td>
+            <td>
+              <a href="{% url 'verification:access-point-detail' pk=point.pk %}" class="fw-bold text-decoration-none">
+                {{ point.point_code }}
+              </a>
+            </td>
+            <td>{{ point.name }}</td>
+            <td>{{ point.location }}</td>
+            <td>
+              {% if point.status == 'ACTIVE' %}
+                <span class="badge bg-success">Active</span>
+              {% elif point.status == 'MAINTENANCE' %}
+                <span class="badge bg-warning text-dark">Maintenance</span>
+              {% else %}
+                <span class="badge bg-danger">Blocked</span>
+              {% endif %}
+            </td>
+            <td>{{ point.sensors.count }}</td>
+            <td>
+              <a href="{% url 'verification:access-point-detail' pk=point.pk %}" class="btn btn-sm btn-outline-primary">
+                View
+              </a>
+              {% if user.role == 'ADMIN' or user.is_superuser %}
+                <a href="{% url 'verification:access-point-update' pk=point.pk %}" class="btn btn-sm btn-outline-secondary">
+                  Update
+                </a>
+                <a href="{% url 'verification:access-point-delete' pk=point.pk %}" class="btn btn-sm btn-outline-danger">
+                  Delete
+                </a>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  {% include "includes/pagination.html" %}
+{% else %}
+  <div class="empty-state">
+    <p>No access points found.</p>
+  </div>
+{% endif %}
+{% endblock %}

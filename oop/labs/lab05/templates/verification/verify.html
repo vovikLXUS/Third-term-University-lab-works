@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}<title>Identity verification - Identity Verification System</title>{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Identity verification</h1>
+    <p class="page-subtitle">
+      Request access at an access point. No hardware is attached, so the sensor
+      readings are entered by hand.
+    </p>
+  </div>
+</div>
+
+{% if outcome %}
+  <div class="alert {% if outcome.state == 'APPROVED' %}alert-success{% elif outcome.state == 'RESCAN' %}alert-warning{% else %}alert-danger{% endif %}" id="verification-outcome">
+    <div class="fw-bold mb-1">
+      {% if outcome.state == 'APPROVED' %}Access granted
+      {% elif outcome.state == 'RESCAN' %}Scan again
+      {% elif outcome.state == 'CANCELLED' %}Session cancelled
+      {% else %}Access denied{% endif %}
+    </div>
+    <div>{{ outcome.message }}</div>
+    {% if outcome.state == 'RESCAN' %}
+      <div class="mt-1">Attempts left: <strong>{{ outcome.attempts_left }}</strong></div>
+    {% endif %}
+    {% if outcome.event %}
+      <div class="mt-1" style="font-size:.9rem;">
+        Recorded in the audit log as <code>{{ outcome.event.event_code }}</code>
+        (match score {{ outcome.event.match_score|floatformat:1 }}%).
+      </div>
+    {% endif %}
+  </div>
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="panel panel-pad h-100">
+      <h2 class="h6 mb-3">Access request</h2>
+      <form action="{% url 'verification:verify' %}" method="post" novalidate>
+        {% csrf_token %}
+        {% include "includes/form_fields.html" %}
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Scan and verify</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="panel panel-pad h-100">
+      <h2 class="h6 mb-2">Decision rules</h2>
+      <div class="detail-list">
+        <div class="detail-row">
+          <span class="detail-term">Scan quality below {{ settings.min_scan_quality|floatformat:0 }}%</span>
+          <span class="detail-value">repeat the scan, up to {{ settings.max_scan_attempts }} attempt{{ settings.max_scan_attempts|pluralize }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-term">Match {{ settings.approve_threshold|floatformat:0 }}% and above</span>
+          <span class="detail-value">access granted</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-term">Match from {{ settings.pin_threshold|floatformat:0 }}% to {{ settings.approve_threshold|floatformat:0 }}%</span>
+          <span class="detail-value">backup PIN is requested</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-term">Match below {{ settings.pin_threshold|floatformat:0 }}%</span>
+          <span class="detail-value">access denied</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-term">Sensor offline, access point closed, profile not active</span>
+          <span class="detail-value">access denied</span>
+        </div>
+      </div>
+      <p class="text-muted mt-3 mb-0" style="font-size:.85rem;">
+        Every finished session is written to the audit log.
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="panel mt-4">
+  <div class="panel-pad pb-0"><h2 class="h6 mb-0">My last verifications</h2></div>
+  {% if my_events %}
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead>
+          <tr><th>Time</th><th>Event</th><th>Access point</th><th>Sensor</th><th>Match</th><th>Result</th></tr>
+        </thead>
+        <tbody>
+          {% for event in my_events %}
+            <tr>
+              <td>{{ event.timestamp|date:"Y-m-d H:i:s" }}</td>
+              <td><code>{{ event.event_code }}</code></td>
+              <td>{{ event.access_point.name|default:"-" }}</td>
+              <td>{{ event.sensor.sensor_code|default:"-" }}</td>
+              <td>{{ event.match_score|floatformat:1 }}%</td>
+              <td>
+                <span class="badge {% if event.success %}bg-success{% else %}bg-danger{% endif %}">
+                  {{ event.get_status_display }}
+                </span>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted panel-pad mb-0">You have no verification attempts yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

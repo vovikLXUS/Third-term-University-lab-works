@@ -1,0 +1,26 @@
+{# Однакове подання полів для всіх форм застосунку (лабораторна робота 4). #}
+{% if form.non_field_errors %}
+  <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+{% endif %}
+
+{% for field in form %}
+  <div class="form-field">
+    {% if field.field.widget.input_type == 'checkbox' %}
+      <div class="form-check">
+        {{ field }}
+        <label for="{{ field.id_for_label }}" class="form-check-label">{{ field.label }}</label>
+      </div>
+    {% else %}
+      <label for="{{ field.id_for_label }}" class="form-label">
+        {{ field.label }}{% if field.field.required %}<span class="form-required">*</span>{% endif %}
+      </label>
+      {{ field }}
+    {% endif %}
+    {% if field.help_text %}
+      <div class="form-text">{{ field.help_text }}</div>
+    {% endif %}
+    {% if field.errors %}
+      <div class="form-error">{{ field.errors }}</div>
+    {% endif %}
+  </div>
+{% endfor %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}<title>My biometrics - Identity Verification System</title>{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">My biometrics</h1>
+    <p class="page-subtitle">Your biometric profile and the templates enrolled in it.</p>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="panel panel-pad h-100">
+      <h2 class="h6 mb-2">Profile</h2>
+      {% if profile %}
+        <div class="detail-list">
+          <div class="detail-row">
+            <span class="detail-term">Profile code</span>
+            <span class="detail-value"><code>{{ profile.profile_code }}</code></span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-term">Status</span>
+            <span class="detail-value">
+              <span class="badge {% if profile.status == 'ACTIVE' %}bg-success{% elif profile.status == 'BLOCKED' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                {{ profile.get_status_display }}
+              </span>
+            </span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-term">Last updated</span>
+            <span class="detail-value">{{ profile.updated_at|date:"Y-m-d H:i" }}</span>
+          </div>
+        </div>
+
+        <h2 class="h6 mt-4 mb-2">Templates</h2>
+        {% if profile.templates.all %}
+          <table class="table mb-0">
+            <thead><tr><th>Code</th><th>Type</th><th>Quality</th></tr></thead>
+            <tbody>
+              {% for template in profile.templates.all %}
+                <tr>
+                  <td><code>{{ template.template_code }}</code></td>
+                  <td>{{ template.get_biometry_type_display }}</td>
+                  <td>{{ template.quality_score|floatformat:1 }}%</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p class="text-muted mb-0">No templates enrolled yet.</p>
+        {% endif %}
+      {% else %}
+        <p class="text-muted mb-0">
+          You have no biometric profile yet. Enrol the first template and the
+          profile will be created with the status "Pending".
+        </p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="panel panel-pad h-100">
+      <h2 class="h6 mb-2">Update biometric data</h2>
+      <p class="text-muted" style="font-size:.9rem;">
+        A new scan replaces your template of the same type. Scans with quality
+        below {{ settings.min_scan_quality|floatformat:0 }}% are rejected.
+      </p>
+      <form action="" method="post" novalidate>
+        {% csrf_token %}
+        {% include "includes/form_fields.html" %}
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Save template</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

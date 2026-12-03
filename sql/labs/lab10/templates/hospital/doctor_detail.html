@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}<title>{{ doctor.short_name }} — Лікар — HospitalDB</title>{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">{{ doctor.full_name }}</h1>
+  <div>
+    <a href="{% url 'hospital:doctor-update' pk=doctor.pk %}" class="btn btn-warning">Змінити</a>
+    <a href="{% url 'hospital:doctor-delete' pk=doctor.pk %}" class="btn btn-danger ms-2">Видалити</a>
+    <a href="{% url 'hospital:doctor-list' %}" class="btn btn-outline-secondary ms-2">До списку</a>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-lg-6 mb-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-light fw-bold">Дані лікаря (ID {{ doctor.id }})</div>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Прізвище, ім'я, по батькові:</span>
+          <strong class="text-end">{{ doctor.full_name }}</strong>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Спеціальність:</span>
+          <span class="badge bg-primary align-self-center">{{ doctor.speciality }}</span>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Звання / категорія:</span>
+          <span class="text-end">{{ doctor.title }}</span>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Лікарня:</span>
+          <span class="text-end">{{ doctor.hospital_name }}</span>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Адреса лікарні:</span>
+          <span class="text-end">{{ doctor.hospital_address|default:"—" }}</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-6 mb-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-light fw-bold">
+        Пацієнти цього лікаря
+        <span class="badge bg-success ms-1">{{ patients|length }}</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr><th>ПІБ</th><th class="text-center">Вік</th><th>Місто</th></tr>
+          </thead>
+          <tbody>
+            {% for patient in patients %}
+              <tr>
+                <td><a href="{% url 'hospital:patient-detail' pk=patient.pk %}" class="text-decoration-none">{{ patient.full_name }}</a></td>
+                <td class="text-center">{{ patient.age }}</td>
+                <td class="text-muted">{{ patient.city }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="3" class="text-muted">Пацієнтів не закріплено.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-light fw-bold">
+    Операції, виконані лікарем
+    <span class="badge bg-warning text-dark ms-1">{{ operations|length }}</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr><th>Дата</th><th>Операція</th><th>Пацієнт</th><th>Результат</th></tr>
+      </thead>
+      <tbody>
+        {% for operation in operations %}
+          <tr>
+            <td class="text-nowrap">{{ operation.operation_date|date:"d.m.Y" }}</td>
+            <td><a href="{% url 'hospital:operation-detail' pk=operation.pk %}" class="text-decoration-none">{{ operation.operation_name }}</a></td>
+            <td><a href="{% url 'hospital:patient-detail' pk=operation.patient.pk %}" class="text-decoration-none">{{ operation.patient.full_name }}</a></td>
+            <td class="text-muted">{{ operation.result }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="text-muted">Операцій немає.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

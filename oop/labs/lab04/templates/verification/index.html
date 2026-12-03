@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}<title>Dashboard - Identity Verification System</title>{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-subtitle">
+      Current contents of the database. Select a card to open the corresponding registry.
+    </p>
+  </div>
+  {% if user.role == 'ADMIN' or user.is_superuser %}
+    <a href="{% url 'verification:employee-create' %}" class="btn btn-primary">New employee</a>
+  {% endif %}
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-4">
+    <a href="{% url 'verification:employee-list' %}" class="stat-card">
+      <div class="stat-label">Employees</div>
+      <div class="stat-value">{{ num_employees }}</div>
+      <span class="stat-link">Open registry &rarr;</span>
+    </a>
+  </div>
+
+  <div class="col-sm-6 col-xl-4">
+    <a href="{% url 'verification:biometric-profile-list' %}" class="stat-card">
+      <div class="stat-label">Biometric profiles</div>
+      <div class="stat-value">{{ num_biometric_profiles }}</div>
+      <span class="stat-link">Open registry &rarr;</span>
+    </a>
+  </div>
+
+  <div class="col-sm-6 col-xl-4">
+    <a href="{% url 'verification:biometric-template-list' %}" class="stat-card">
+      <div class="stat-label">Biometric templates</div>
+      <div class="stat-value">{{ num_biometric_templates }}</div>
+      <span class="stat-link">Open registry &rarr;</span>
+    </a>
+  </div>
+
+  <div class="col-sm-6 col-xl-4">
+    <a href="{% url 'verification:access-point-list' %}" class="stat-card">
+      <div class="stat-label">Access points</div>
+      <div class="stat-value">{{ num_access_points }}</div>
+      <span class="stat-link">Open registry &rarr;</span>
+    </a>
+  </div>
+
+  <div class="col-sm-6 col-xl-4">
+    <a href="{% url 'verification:sensor-device-list' %}" class="stat-card">
+      <div class="stat-label">Sensor devices</div>
+      <div class="stat-value">{{ num_sensor_devices }}</div>
+      <span class="stat-link">Open registry &rarr;</span>
+    </a>
+  </div>
+
+  <div class="col-sm-6 col-xl-4">
+    {% if user.role == 'AUDITOR' or user.role == 'ADMIN' or user.is_superuser %}
+      <a href="{% url 'verification:verification-event-list' %}" class="stat-card">
+        <div class="stat-label">Verification events</div>
+        <div class="stat-value">{{ num_verification_events }}</div>
+        <span class="stat-link">Open audit log &rarr;</span>
+      </a>
+    {% else %}
+      <div class="stat-card">
+        <div class="stat-label">Verification events</div>
+        <div class="stat-value">{{ num_verification_events }}</div>
+        <span class="text-muted" style="font-size:.85rem;">Restricted to security auditors</span>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% if user.role == 'AUDITOR' or user.role == 'ADMIN' or user.is_superuser %}
+  <a href="{% url 'verification:analytics' %}" class="panel panel-pad d-block mb-4 text-reset">
+    <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
+      <div>
+        <h2 class="h6 mb-1">Analytics</h2>
+        <p class="text-muted mb-0" style="font-size:.92rem;">
+          Twelve queries written with the Django ORM - risk rating, load
+          profiles, sensor diagnostics, brute-force detection, department
+          reports and maintenance operations, each with the SQL the ORM
+          generated for it.
+        </p>
+      </div>
+      <span class="btn btn-primary">Open Analytics &rarr;</span>
+    </div>
+  </a>
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="panel panel-pad h-100">
+      <h2 class="h6 mb-2">What you can do here</h2>
+      <p class="text-muted mb-3" style="font-size:.92rem;">
+        Every registry provides the full set of operations over its table:
+        viewing the list with search and pagination, opening a single record,
+        creating, editing and deleting it.
+      </p>
+      <div class="detail-list">
+        <div class="detail-row">
+          <span class="detail-term">Browse and search</span>
+          <span class="detail-value">available to every signed-in user</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-term">Create, edit, delete</span>
+          <span class="detail-value">administrator</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-term">Audit log</span>
+          <span class="detail-value">security auditor and administrator</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="panel panel-pad h-100">
+      <h2 class="h6 mb-2">Session</h2>
+      <div class="detail-list">
+        <div class="detail-row">
+          <span class="detail-term">Signed in as</span>
+          <span class="detail-value">{{ user.username }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-term">Role</span>
+          <span class="detail-value">
+            <span class="badge bg-primary">{{ user.get_role_display }}</span>
+          </span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-term">Page visits</span>
+          <span class="detail-value">{{ num_visits }}</span>
+        </div>
+      </div>
+      <p class="text-muted mt-3 mb-0" style="font-size:.85rem;">
+        You have visited this page <strong>{{ num_visits }}</strong> time{{ num_visits|pluralize }}
+        during this session.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

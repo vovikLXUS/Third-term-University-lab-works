@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}<title>Delete Biometric Profile - Identity Verification System</title>{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-md-6">
+    <div class="card border-danger shadow-sm">
+      <div class="card-header bg-danger text-white fw-bold">
+        Confirm Deletion
+      </div>
+      <div class="card-body">
+        <h5 class="card-title">Delete Biometric Profile: {{ object.profile_code }}?</h5>
+        <p class="card-text text-muted">
+          Are you sure you want to delete profile <strong>{{ object.profile_code }}</strong> (User: {{ object.user.username }})?
+          All associated biometric templates will also be removed.
+        </p>
+        {% include "includes/delete_impact.html" %}
+        <form action="" method="post">
+          {% csrf_token %}
+          <div class="d-flex gap-2">
+            <input type="submit" value="Yes, delete" class="btn btn-danger">
+            <a href="{% url 'verification:biometric-profile-list' %}" class="btn btn-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

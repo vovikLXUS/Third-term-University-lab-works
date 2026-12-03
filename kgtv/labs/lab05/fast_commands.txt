@@ -1,0 +1,86 @@
+1. BINARIZATION OF THE IMAGE FOR TRACING (OPTION 21)
+--------------------------------------------------------------------------------
+1.1 Automatic threshold (Otsu):
+Select an option (1-27): 21
+Enter input image path: test_images/test_shapes.png
+Enter output image path: output_lab5/test_shapes_01_binary.png
+Enter threshold P (0..255 or 'otsu') [default 'otsu']: otsu
+Objects are lighter than the background? (y/n) [default 'n']: n
+
+1.2 Fixed threshold P = 128:
+Select an option (1-27): 21
+Enter input image path: test_images/test_landscape.jpg
+Enter output image path: output_lab5_landscape/test_landscape_binary_p128.png
+Enter threshold P (0..255 or 'otsu') [default 'otsu']: 128
+Objects are lighter than the background? (y/n) [default 'n']: n
+--------------------------------------------------------------------------------
+2. TRACING THE CONTOURS OF THE OBJECTS (OPTION 22)
+--------------------------------------------------------------------------------
+2.1 Synthetic image, the classic (left-handed) rule:
+Select an option (1-27): 22
+Enter input image path: test_images/test_shapes.png
+Enter output image path (contours): output_lab5/test_shapes_10_contours.png
+Enter path for the overlay over the original (or Enter to skip): output_lab5/test_shapes_11_overlay.png
+Enter threshold P (0..255 or 'otsu') [default 'otsu']: otsu
+Objects are lighter than the background? (y/n) [default 'n']: n
+Rule of the beetle (left / right) [default 'left']: left
+Maximal number of objects [default 10]: 10
+Minimal length of a contour [default 20]: 20
+
+2.2 The mirrored (right-handed) rule - a check of the correctness:
+Select an option (1-27): 22
+Enter input image path: test_images/test_shapes.png
+Enter output image path (contours): output_lab5/test_shapes_12_contours_right.png
+Enter path for the overlay over the original (or Enter to skip):
+Enter threshold P (0..255 or 'otsu') [default 'otsu']: otsu
+Objects are lighter than the background? (y/n) [default 'n']: n
+Rule of the beetle (left / right) [default 'left']: right
+Maximal number of objects [default 10]: 10
+Minimal length of a contour [default 20]: 20
+
+2.3 Photo image (the object touches the border of the frame):
+Select an option (1-27): 22
+Enter input image path: test_images/test_landscape.jpg
+Enter output image path (contours): output_lab5_landscape/test_landscape_10_contours.png
+Enter path for the overlay over the original (or Enter to skip): output_lab5_landscape/test_landscape_11_overlay.png
+Enter threshold P (0..255 or 'otsu') [default 'otsu']: otsu
+Objects are lighter than the background? (y/n) [default 'n']: n
+Rule of the beetle (left / right) [default 'left']: left
+Maximal number of objects [default 10]: 10
+Minimal length of a contour [default 20]: 20
+--------------------------------------------------------------------------------
+3. TRACING ONE OBJECT FROM A GIVEN STARTING POINT (OPTION 23)
+--------------------------------------------------------------------------------
+3.1 Automatic starting point:
+Select an option (1-27): 23
+Enter input image path: test_images/test_shapes.png
+Enter output image path: output_lab5/test_shapes_single_auto.png
+Enter threshold P (0..255 or 'otsu') [default 'otsu']: otsu
+Objects are lighter than the background? (y/n) [default 'n']: n
+Enter the starting point Y,X (or press Enter for the automatic one):
+Rule of the beetle (left / right) [default 'left']: left
+
+3.2 The beetle is put on the circle (second figure of the first row):
+Select an option (1-27): 23
+Enter input image path: test_images/test_shapes.png
+Enter output image path: output_lab5/test_shapes_single_circle.png
+Enter threshold P (0..255 or 'otsu') [default 'otsu']: otsu
+Objects are lighter than the background? (y/n) [default 'n']: n
+Enter the starting point Y,X (or press Enter for the automatic one): 50,391
+Rule of the beetle (left / right) [default 'left']: left
+--------------------------------------------------------------------------------
+4. INFLUENCE OF THE BINARIZATION THRESHOLD (OPTION 24)
+--------------------------------------------------------------------------------
+Select an option (1-27): 24
+Enter input image path: test_images/test_landscape.jpg
+Enter output directory [default 'output_lab5']: output_lab5_landscape
+Enter the thresholds, comma-separated [default '64,128,192']: 24,48,151
+--------------------------------------------------------------------------------
+5. ANIMATION OF THE WALK OF THE BEETLE (OPTION 25)
+--------------------------------------------------------------------------------
+Select an option (1-27): 25
+Enter input image path: test_images/test_shapes.png
+Enter output GIF path: output_lab5/test_shapes_30_walk.gif
+Enter threshold P (0..255 or 'otsu') [default 'otsu']: otsu
+Enter the number of frames [default 12]: 12
+--------------------------------------------------------------------------------

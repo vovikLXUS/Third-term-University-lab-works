@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}<title>PIN check - Identity Verification System</title>{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-lg-6 col-xl-5">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Additional check</h1>
+        <p class="page-subtitle">
+          Match score {{ match_score|floatformat:1 }}% at
+          {{ sensor.access_point.name }} ({{ sensor.sensor_code }}) is not
+          conclusive. Enter your backup PIN to finish the verification.
+        </p>
+      </div>
+    </div>
+
+    <div class="panel panel-pad">
+      <form action="" method="post" novalidate>
+        {% csrf_token %}
+        {% include "includes/form_fields.html" %}
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Confirm PIN</button>
+          <a href="{% url 'verification:verify' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

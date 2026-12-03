@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}<title>Employees - Identity Verification System</title>{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Employee List</h1>
+    <p class="page-subtitle">Staff accounts, roles and departments</p>
+  </div>
+  <a href="{% url 'verification:employee-create' %}" class="btn btn-primary">
+    + Create employee
+  </a>
+</div>
+
+<form method="get" action="" class="toolbar">
+  <div class="col-auto flex-grow-1" style="max-width: 400px;">
+    {{ search_form.username }}
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-secondary">Search</button>
+  </div>
+  {% if request.GET.username %}
+    <div class="col-auto">
+      <a href="{% url 'verification:employee-list' %}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  {% endif %}
+</form>
+
+{% if employee_list %}
+  <div class="table-wrap">
+    <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>Username</th>
+          <th>Full Name</th>
+          <th>Role</th>
+          <th>Position</th>
+          <th>Department</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for employee in employee_list %}
+          <tr>
+            <td>{{ employee.id }}</td>
+            <td>
+              <a href="{% url 'verification:employee-detail' pk=employee.pk %}" class="fw-bold text-decoration-none">
+                {{ employee.username }}
+              </a>
+              {% if user.pk == employee.pk %}
+                <span class="badge bg-info text-dark ms-1">You</span>
+              {% endif %}
+            </td>
+            <td>{{ employee.first_name }} {{ employee.last_name }}</td>
+            <td><span class="badge bg-secondary">{{ employee.get_role_display }}</span></td>
+            <td>{{ employee.position|default:"-" }}</td>
+            <td>{{ employee.department|default:"-" }}</td>
+            <td>
+              <a href="{% url 'verification:employee-detail' pk=employee.pk %}" class="btn btn-sm btn-outline-primary">
+                View
+              </a>
+              {% if user.pk == employee.pk or user.role == 'ADMIN' or user.is_superuser %}
+                <a href="{% url 'verification:employee-update' pk=employee.pk %}" class="btn btn-sm btn-outline-secondary">
+                  Update
+                </a>
+              {% endif %}
+              {% if user.role == 'ADMIN' or user.is_superuser %}
+                <a href="{% url 'verification:employee-delete' pk=employee.pk %}" class="btn btn-sm btn-outline-danger">
+                  Delete
+                </a>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  {% include "includes/pagination.html" %}
+{% else %}
+  <div class="empty-state">
+    <p>No employees found.</p>
+  </div>
+{% endif %}
+{% endblock %}

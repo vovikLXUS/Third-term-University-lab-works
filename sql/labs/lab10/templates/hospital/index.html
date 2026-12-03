@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}<title>Головна — HospitalDB</title>{% endblock %}
+
+{% block content %}
+<div class="p-4 mb-4 bg-white rounded-3 border shadow-sm">
+  <h1 class="h3 fw-bold mb-0">Система обліку лікарні</h1>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3">
+    <div class="card h-100 shadow-sm border-start border-primary border-4">
+      <div class="card-body">
+        <h6 class="card-subtitle mb-2 text-muted">Лікарі</h6>
+        <p class="card-text display-6 fw-bold text-primary mb-1">{{ num_doctors }}</p>
+        <a href="{% url 'hospital:doctor-list' %}" class="card-link">Перейти до списку &rarr;</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card h-100 shadow-sm border-start border-success border-4">
+      <div class="card-body">
+        <h6 class="card-subtitle mb-2 text-muted">Пацієнти</h6>
+        <p class="card-text display-6 fw-bold text-success mb-1">{{ num_patients }}</p>
+        <a href="{% url 'hospital:patient-list' %}" class="card-link">Перейти до списку &rarr;</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card h-100 shadow-sm border-start border-info border-4">
+      <div class="card-body">
+        <h6 class="card-subtitle mb-2 text-muted">Види лікування</h6>
+        <p class="card-text display-6 fw-bold text-info mb-1">{{ num_treatments }}</p>
+        <a href="{% url 'hospital:treatment-list' %}" class="card-link">Перейти до списку &rarr;</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card h-100 shadow-sm border-start border-warning border-4">
+      <div class="card-body">
+        <h6 class="card-subtitle mb-2 text-muted">Операції</h6>
+        <p class="card-text display-6 fw-bold text-warning mb-1">{{ num_operations }}</p>
+        <a href="{% url 'hospital:operation-list' %}" class="card-link">Перейти до списку &rarr;</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-light fw-bold">Найактивніші лікарі</div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Лікар</th>
+              <th>Спеціальність</th>
+              <th class="text-center">Пацієнтів</th>
+              <th class="text-center">Операцій</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for doctor in top_doctors %}
+              <tr>
+                <td><a href="{{ doctor.get_absolute_url }}" class="text-decoration-none">{{ doctor.short_name }}</a></td>
+                <td class="text-muted">{{ doctor.speciality }}</td>
+                <td class="text-center">{{ doctor.patient_count }}</td>
+                <td class="text-center">{{ doctor.operation_count }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-muted">Записів немає.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-light fw-bold">
+        Останні операції
+        {% if first_operation %}
+          <span class="text-muted small fw-normal">
+            (у базі: {{ first_operation|date:"d.m.Y" }} — {{ last_operation|date:"d.m.Y" }})
+          </span>
+        {% endif %}
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Дата</th>
+              <th>Операція</th>
+              <th>Пацієнт</th>
+              <th>Результат</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for operation in latest_operations %}
+              <tr>
+                <td class="text-nowrap">{{ operation.operation_date|date:"d.m.Y" }}</td>
+                <td><a href="{{ operation.get_absolute_url }}" class="text-decoration-none">{{ operation.operation_name }}</a></td>
+                <td class="text-muted">{{ operation.patient.last_name }} {{ operation.patient.first_name }}</td>
+                <td class="text-muted">{{ operation.result }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-muted">Записів немає.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

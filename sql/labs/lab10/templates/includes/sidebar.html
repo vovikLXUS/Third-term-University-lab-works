@@ -1,0 +1,26 @@
+<div class="list-group shadow-sm">
+  <a href="{% url 'hospital:index' %}"
+     class="list-group-item list-group-item-action fs-6 py-2 {% if request.resolver_match.url_name == 'index' %}active{% else %}text-primary{% endif %}">
+    Головна
+  </a>
+  <a href="{% url 'hospital:doctor-list' %}"
+     class="list-group-item list-group-item-action fs-6 py-2 {% if 'doctor' in request.resolver_match.url_name %}active{% else %}text-primary{% endif %}">
+    Лікарі <span class="text-muted small">(Doctors)</span>
+  </a>
+  <a href="{% url 'hospital:patient-list' %}"
+     class="list-group-item list-group-item-action fs-6 py-2 {% if 'patient' in request.resolver_match.url_name %}active{% else %}text-primary{% endif %}">
+    Пацієнти <span class="text-muted small">(Patients)</span>
+  </a>
+  <a href="{% url 'hospital:treatment-list' %}"
+     class="list-group-item list-group-item-action fs-6 py-2 {% if 'treatment' in request.resolver_match.url_name %}active{% else %}text-primary{% endif %}">
+    Лікування <span class="text-muted small">(Treatments)</span>
+  </a>
+  <a href="{% url 'hospital:operation-list' %}"
+     class="list-group-item list-group-item-action fs-6 py-2 {% if 'operation' in request.resolver_match.url_name %}active{% else %}text-primary{% endif %}">
+    Операції <span class="text-muted small">(Operations)</span>
+  </a>
+</div>
+
+<div class="mt-4 p-2 small border-top pt-3">
+  <a href="/admin/" class="text-decoration-none">Адмінпанель Django</a>
+</div>

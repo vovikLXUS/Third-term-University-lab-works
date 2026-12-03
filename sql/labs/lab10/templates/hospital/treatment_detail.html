@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}<title>{{ treatment.diagnosis }} — Лікування — HospitalDB</title>{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">{{ treatment.diagnosis }}</h1>
+  <div>
+    <a href="{% url 'hospital:treatment-update' pk=treatment.pk %}" class="btn btn-warning">Змінити</a>
+    <a href="{% url 'hospital:treatment-delete' pk=treatment.pk %}" class="btn btn-danger ms-2">Видалити</a>
+    <a href="{% url 'hospital:treatment-list' %}" class="btn btn-outline-secondary ms-2">До списку</a>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-lg-6 mb-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-light fw-bold">Запис довідника (ID {{ treatment.id }})</div>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Діагноз:</span>
+          <strong>{{ treatment.diagnosis }}</strong>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Вид лікування:</span>
+          <span class="badge bg-info text-dark align-self-center">{{ treatment.treatment_type }}</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-6 mb-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-light fw-bold">Інші види лікування цього діагнозу</div>
+      <ul class="list-group list-group-flush">
+        {% for other in same_diagnosis %}
+          <li class="list-group-item d-flex justify-content-between">
+            <a href="{% url 'hospital:treatment-detail' pk=other.pk %}" class="text-decoration-none">
+              {{ other.treatment_type }}
+            </a>
+            <span class="text-muted small">ID {{ other.id }}</span>
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">Інших записів із цим діагнозом немає.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

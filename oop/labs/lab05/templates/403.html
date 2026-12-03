@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}<title>Access denied - Identity Verification System</title>{% endblock %}
+
+{% block content %}
+<div class="panel panel-pad">
+  <h1 class="page-title mb-2">403 — access denied</h1>
+  <p class="text-muted">
+    {% if exception %}{{ exception }}{% else %}Your role does not allow this operation.{% endif %}
+  </p>
+  <p class="text-muted" style="font-size:.9rem;">
+    Signed in as <strong>{{ user.username }}</strong>
+    ({{ user.get_role_display }}).
+  </p>
+  <a href="{% url 'verification:index' %}" class="btn btn-primary">Back to the dashboard</a>
+</div>
+{% endblock %}

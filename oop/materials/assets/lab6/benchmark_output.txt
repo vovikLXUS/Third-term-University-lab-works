@@ -1,0 +1,37 @@
+Python 3.14.3 (GIL), 16 logical cores, workers tried: [2, 4, 8, 16], repeats: 11
+
+bench_small: 20 rows in the event table
+  strategy     workers  median, ms  best, ms  startup, ms  speedup  same result
+  Sequential         1        1.32      1.18          3.3    1.00x  yes
+  Threads            2        5.06      3.98          4.3    0.26x  yes
+  Threads            4        7.82      5.52          7.0    0.17x  yes
+  Threads            8       14.47     12.09         17.3    0.09x  yes
+  Threads           16       32.70     22.17         32.6    0.04x  yes
+  Task pool          2        4.14      3.49          5.8    0.32x  yes
+  Task pool          4        5.37      4.34         11.4    0.24x  yes
+  Task pool          8        8.90      6.76         18.7    0.15x  yes
+  Task pool         16       13.22     12.27         27.0    0.10x  yes
+  Processes          2        2.41      1.98        907.6    0.55x  yes
+  Processes          4        3.66      2.94        999.7    0.36x  yes
+  Processes          8        6.77      4.75       1186.3    0.19x  yes
+  Processes         16       19.89     13.79       2304.9    0.07x  yes
+  query result: 8 rows; riskiest employee - olena.petrenko (33.33% rejected)
+
+bench_large: 100000 rows in the event table
+  strategy     workers  median, ms  best, ms  startup, ms  speedup  same result
+  Sequential         1      347.70    317.85        481.0    1.00x  yes
+  Threads            2      371.11    359.37        358.9    0.94x  yes
+  Threads            4      511.56    469.94        516.6    0.68x  yes
+  Threads            8      772.49    742.60        820.3    0.45x  yes
+  Threads           16      996.14    944.58        920.6    0.35x  yes
+  Task pool          2      353.59    339.61        342.4    0.98x  yes
+  Task pool          4      499.02    478.27        531.9    0.70x  yes
+  Task pool          8      807.37    753.97        821.8    0.43x  yes
+  Task pool         16     1366.60   1200.42       1420.1    0.25x  yes
+  Processes          2      150.32    136.16       1819.9    2.31x  yes
+  Processes          4       77.38     68.63       1667.3    4.49x  yes
+  Processes          8       62.31     50.58       1890.3    5.58x  yes
+  Processes         16       63.42     52.93       3025.8    5.48x  yes
+  query result: 13 rows; riskiest employee - yurii.hnatiuk (49.19% rejected)
+
+CSV written to ../docs/assets/lab6/benchmark_results.csv

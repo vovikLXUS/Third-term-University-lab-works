@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}<title>{{ operation.operation_name }} — Операція — HospitalDB</title>{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">{{ operation.operation_name }}</h1>
+  <div>
+    <a href="{% url 'hospital:operation-update' pk=operation.pk %}" class="btn btn-warning">Змінити</a>
+    <a href="{% url 'hospital:operation-delete' pk=operation.pk %}" class="btn btn-danger ms-2">Видалити</a>
+    <a href="{% url 'hospital:operation-list' %}" class="btn btn-outline-secondary ms-2">До списку</a>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-lg-7 mb-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-light fw-bold">Дані операції (ID {{ operation.id }})</div>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Назва:</span>
+          <strong class="text-end">{{ operation.operation_name }}</strong>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Дата:</span>
+          <span>{{ operation.operation_date|date:"d.m.Y" }}</span>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Результат:</span>
+          <span class="text-end">{{ operation.result }}</span>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Лікар:</span>
+          <a href="{% url 'hospital:doctor-detail' pk=operation.doctor.pk %}" class="text-end">
+            {{ operation.doctor.full_name }} ({{ operation.doctor.speciality }})
+          </a>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Пацієнт:</span>
+          <a href="{% url 'hospital:patient-detail' pk=operation.patient.pk %}" class="text-end">
+            {{ operation.patient.full_name }}, {{ operation.patient.age }} р.
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-5 mb-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-light fw-bold">Лікар, що оперував</div>
+      <div class="card-body">
+        <h5 class="card-title mb-1">{{ operation.doctor.full_name }}</h5>
+        <p class="text-muted mb-2">{{ operation.doctor.title }}</p>
+        <p class="mb-1"><span class="badge bg-primary">{{ operation.doctor.speciality }}</span></p>
+        <p class="card-text text-muted small mb-0">
+          {{ operation.doctor.hospital_name }}<br>
+          {{ operation.doctor.hospital_address|default:"" }}
+        </p>
+      </div>
+      <div class="card-footer bg-white">
+        <a href="{% url 'hospital:doctor-detail' pk=operation.doctor.pk %}" class="btn btn-sm btn-outline-primary">
+          Картка лікаря
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}<title>{{ employee.username }} - Employee Detail</title>{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">Employee Detail: {{ employee.username }}</h1>
+  <div>
+    {% if user.pk == employee.pk or user.role == 'ADMIN' or user.is_superuser %}
+      <a href="{% url 'verification:employee-update' pk=employee.pk %}" class="btn btn-secondary">
+        Update Profile
+      </a>
+    {% endif %}
+    {% if user.role == 'ADMIN' or user.is_superuser %}
+      <a href="{% url 'verification:employee-delete' pk=employee.pk %}" class="btn btn-danger ms-2">
+        Delete Employee
+      </a>
+    {% endif %}
+    <a href="{% url 'verification:employee-list' %}" class="btn btn-outline-secondary ms-2">
+      Back to List
+    </a>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-6 mb-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-light fw-bold">General Information</div>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Username:</span>
+            <strong>{{ employee.username }}</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Full Name:</span>
+            <strong>{{ employee.first_name }} {{ employee.last_name }}</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Email:</span>
+            <span>{{ employee.email|default:"Not specified" }}</span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">System Role:</span>
+            <span class="badge bg-secondary">{{ employee.get_role_display }}</span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Position:</span>
+            <span>{{ employee.position|default:"Not specified" }}</span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Department:</span>
+            <span>{{ employee.department|default:"Not specified" }}</span>
+          </li>
+          {% if user.pk == employee.pk or user.role == 'ADMIN' or user.is_superuser %}
+            <li class="list-group-item d-flex justify-content-between">
+              <span class="text-muted">Backup PIN:</span>
+              <code>{{ employee.pin_code }}</code>
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 mb-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-light fw-bold">Biometric Profile</div>
+      <div class="card-body">
+        {% if employee.biometric_profile %}
+          <p><strong>Profile Code:</strong> {{ employee.biometric_profile.profile_code }}</p>
+          <p>
+            <strong>Status:</strong>
+            {% if employee.biometric_profile.status == 'ACTIVE' %}
+              <span class="badge bg-success">Active</span>
+            {% elif employee.biometric_profile.status == 'BLOCKED' %}
+              <span class="badge bg-danger">Blocked</span>
+            {% else %}
+              <span class="badge bg-warning text-dark">{{ employee.biometric_profile.get_status_display }}</span>
+            {% endif %}
+          </p>
+          <p><strong>Last Updated:</strong> {{ employee.biometric_profile.updated_at|date:"Y-m-d H:i" }}</p>
+          {% if user.can_view_all_biometrics or user.pk == employee.pk %}
+          <a href="{% url 'verification:biometric-profile-detail' pk=employee.biometric_profile.pk %}" class="btn btn-outline-primary btn-sm">
+            View Biometric Profile &rarr;
+          </a>
+          {% endif %}
+        {% else %}
+          <p class="text-muted">No biometric profile assigned to this employee.</p>
+          {% if user.role == 'ADMIN' or user.is_superuser %}
+            <a href="{% url 'verification:biometric-profile-create' %}" class="btn btn-sm btn-primary">
+              Create Profile
+            </a>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

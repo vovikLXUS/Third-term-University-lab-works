@@ -1,0 +1,219 @@
+================================================================================
+ ПРИКЛАД ВИКОНАННЯ ПРОГРАМИ НА ЗОБРАЖЕННІ  test_images/test_shapes.png
+ Лабораторна робота №5 (варіант 8) — метод жука
+ Запуск:  python image_processor_mod_3.py
+================================================================================
+
+ Про зображення:
+   розмір .................. 800 x 600
+   вміст ................... 6 темних фігур на світлому тлі (2 ряди по 3)
+   автоматичний поріг Отсу . P = 150
+   пікселів об'єктів ....... 28.53 %
+
+ Усі результати зберігаються у теку  output_lab5_shapes/
+ (теку створювати вручну не треба — програма робить це сама).
+
+ Нижче кожен блок — це послідовність рядків, які треба ввести в меню
+ програми. Порожній рядок у блоці означає «просто натиснути Enter»
+ (тобто взяти значення за замовчуванням / пропустити крок).
+
+================================================================================
+1. БІНАРИЗАЦІЯ ЗОБРАЖЕННЯ ДЛЯ ТРАСУВАННЯ (ПУНКТ 21)
+================================================================================
+
+1.1 Автоматичний поріг (Отсу):
+Select an option (1-27): 21
+Enter input image path: test_images/test_shapes.png
+Enter output image path: output_lab5_shapes/test_shapes_01_binary.png
+Enter threshold P (0..255 or 'otsu') [default 'otsu']: otsu
+Objects are lighter than the background? (y/n) [default 'n']: n
+
+   Очікуваний результат:
+     Binarization: P=150, object pixels = 28.53% of the image
+
+1.2 Фіксований поріг P = 100 (суворіший: об'єктами лишаються лише
+    найтемніші частини фігур):
+Select an option (1-27): 21
+Enter input image path: test_images/test_shapes.png
+Enter output image path: output_lab5_shapes/test_shapes_02_binary_p100.png
+Enter threshold P (0..255 or 'otsu') [default 'otsu']: 100
+Objects are lighter than the background? (y/n) [default 'n']: n
+
+================================================================================
+2. ТРАСУВАННЯ КОНТУРІВ ОБ'ЄКТІВ (ПУНКТ 22)
+================================================================================
+
+2.1 Класичне (лівостороннє) правило жука + накладання на оригінал:
+Select an option (1-27): 22
+Enter input image path: test_images/test_shapes.png
+Enter output image path (contours): output_lab5_shapes/test_shapes_10_contours.png
+Enter path for the overlay over the original (or Enter to skip): output_lab5_shapes/test_shapes_11_overlay.png
+Enter threshold P (0..255 or 'otsu') [default 'otsu']: otsu
+Objects are lighter than the background? (y/n) [default 'n']: n
+Rule of the beetle (left / right) [default 'left']: left
+Maximal number of objects [default 10]: 10
+Minimal length of a contour [default 20]: 20
+
+   Очікуваний результат — 6 замкнених контурів, разом 9648 кроків:
+       #    start (y, x)   steps  points  closed
+       1        (50, 50)    1608    1606     yes
+       2       (50, 391)    1608    1370     yes
+       3       (50, 650)    1608    1405     yes
+       4       (350, 50)    1608    1606     yes
+       5      (350, 391)    1608    1370     yes
+       6      (350, 550)    1608    1606     yes
+
+2.2 Дзеркальне (правостороннє) правило — перевірка коректності:
+Select an option (1-27): 22
+Enter input image path: test_images/test_shapes.png
+Enter output image path (contours): output_lab5_shapes/test_shapes_12_contours_right.png
+Enter path for the overlay over the original (or Enter to skip):
+Enter threshold P (0..255 or 'otsu') [default 'otsu']: otsu
+Objects are lighter than the background? (y/n) [default 'n']: n
+Rule of the beetle (left / right) [default 'right']: right
+Maximal number of objects [default 10]: 10
+Minimal length of a contour [default 20]: 20
+
+   Контури мають збігтися з п.2.1 — обхід іде у протилежний бік.
+
+2.3 Обмеження кількості об'єктів (жук обводить лише перші 3 фігури):
+Select an option (1-27): 22
+Enter input image path: test_images/test_shapes.png
+Enter output image path (contours): output_lab5_shapes/test_shapes_13_contours_first3.png
+Enter path for the overlay over the original (or Enter to skip):
+Enter threshold P (0..255 or 'otsu') [default 'otsu']: otsu
+Objects are lighter than the background? (y/n) [default 'n']: n
+Rule of the beetle (left / right) [default 'left']: left
+Maximal number of objects [default 10]: 3
+Minimal length of a contour [default 20]: 20
+
+================================================================================
+3. ТРАСУВАННЯ ОДНОГО ОБ'ЄКТА ВІД ЗАДАНОЇ ТОЧКИ (ПУНКТ 23)
+================================================================================
+
+3.1 Автоматична стартова точка (перша фігура верхнього ряду):
+Select an option (1-27): 23
+Enter input image path: test_images/test_shapes.png
+Enter output image path: output_lab5_shapes/test_shapes_20_single_auto.png
+Enter threshold P (0..255 or 'otsu') [default 'otsu']: otsu
+Objects are lighter than the background? (y/n) [default 'n']: n
+Enter the starting point Y,X (or press Enter for the automatic one):
+Rule of the beetle (left / right) [default 'left']: left
+
+   Очікуваний результат:
+     Automatic starting point: (50, 50)
+     Steps: 1608, different points: 1606, contour closed
+
+3.2 Жука посаджено на коло (друга фігура верхнього ряду):
+Select an option (1-27): 23
+Enter input image path: test_images/test_shapes.png
+Enter output image path: output_lab5_shapes/test_shapes_21_single_circle.png
+Enter threshold P (0..255 or 'otsu') [default 'otsu']: otsu
+Objects are lighter than the background? (y/n) [default 'n']: n
+Enter the starting point Y,X (or press Enter for the automatic one): 50,391
+Rule of the beetle (left / right) [default 'left']: left
+
+   Очікуваний результат:
+     Steps: 1608, different points: 1370, contour closed
+
+3.3 Та сама фігура, але дзеркальним правилом:
+Select an option (1-27): 23
+Enter input image path: test_images/test_shapes.png
+Enter output image path: output_lab5_shapes/test_shapes_22_single_circle_right.png
+Enter threshold P (0..255 or 'otsu') [default 'otsu']: otsu
+Objects are lighter than the background? (y/n) [default 'n']: n
+Enter the starting point Y,X (or press Enter for the automatic one): 50,391
+Rule of the beetle (left / right) [default 'left']: right
+
+3.4 Фігура нижнього ряду (старт задано вручну):
+Select an option (1-27): 23
+Enter input image path: test_images/test_shapes.png
+Enter output image path: output_lab5_shapes/test_shapes_23_single_bottom.png
+Enter threshold P (0..255 or 'otsu') [default 'otsu']: otsu
+Objects are lighter than the background? (y/n) [default 'n']: n
+Enter the starting point Y,X (or press Enter for the automatic one): 350,550
+Rule of the beetle (left / right) [default 'left']: left
+
+================================================================================
+4. ВПЛИВ ПОРОГА БІНАРИЗАЦІЇ (ПУНКТ 24)
+================================================================================
+
+Select an option (1-27): 24
+Enter input image path: test_images/test_shapes.png
+Enter output directory [default 'output_lab5']: output_lab5_shapes
+Enter the thresholds, comma-separated [default '64,128,192']: 75,150,202
+
+   Буде створено три файли вигляду
+     output_lab5_shapes/test_shapes_20_contours_p75.png
+     output_lab5_shapes/test_shapes_20_contours_p150.png
+     output_lab5_shapes/test_shapes_20_contours_p202.png
+   і надруковано таблицю «поріг P / кількість контурів / кількість кроків»:
+             threshold P  contours     steps
+                      75         6      9648
+                     150         6      9648
+                     202         6      9648
+   Висновок: на цьому зображенні фігури набагато темніші за тло, тому всі три
+   пороги дають однакові 6 контурів. Змінюється лише частка пікселів, які
+   вважаються об'єктом: 6.46 % при P = 75, 28.53 % при P = 150 і 34.76 %
+   при P = 202 — тобто сам контур стійкий до вибору порога в широкому
+   діапазоні. Різниця з'являється лише на межах: при P = 230 об'єктом стає
+   вже 42.68 % пікселів (контури ще знаходяться), а при P = 250 усе
+   зображення стає «об'єктом» (100 %) і жук не знаходить жодного контуру.
+
+================================================================================
+5. АНІМАЦІЯ ХОДУ ЖУКА (ПУНКТ 25)
+================================================================================
+
+5.1 Стандартні 12 кадрів:
+Select an option (1-27): 25
+Enter input image path: test_images/test_shapes.png
+Enter output GIF path: output_lab5_shapes/test_shapes_30_walk.gif
+Enter threshold P (0..255 or 'otsu') [default 'otsu']: otsu
+Enter the number of frames [default 12]: 12
+
+5.2 Детальніша анімація (24 кадри):
+Select an option (1-27): 25
+Enter input image path: test_images/test_shapes.png
+Enter output GIF path: output_lab5_shapes/test_shapes_31_walk_24.gif
+Enter threshold P (0..255 or 'otsu') [default 'otsu']: otsu
+Enter the number of frames [default 12]: 24
+
+   Кадри зберігаються у  output_lab5_shapes/_beetle_frames/
+   Зелений квадрат — поточне положення жука, червона лінія — пройдений слід.
+
+================================================================================
+6. ПОВНИЙ КОНВЕЄР ЛР №5 (ПУНКТ 26)
+================================================================================
+
+Select an option (1-27): 26
+Enter input image path: test_images/test_shapes.png
+Enter output directory [default 'output_lab5']: output_lab5_shapes
+Enter threshold P (0..255 or 'otsu') [default 'otsu']: otsu
+Objects are lighter than the background? (y/n) [default 'n']: n
+Maximal number of objects [default 10]: 10
+Show the comparison figure? (y/n) [default 'n']: n
+
+   Один пункт меню виконує всі етапи роботи й створює:
+     test_shapes_00_original.png          оригінал
+     test_shapes_01_binary.png            бінаризація, P = 150
+     test_shapes_10_contours.png          контури (ліве правило)
+     test_shapes_11_overlay.png           контури поверх оригіналу
+     test_shapes_12_contours_right.png    контури (дзеркальне правило)
+     test_shapes_20_contours_p75.png      поріг 75
+     test_shapes_20_contours_p150.png     поріг 150 (Отсу)
+     test_shapes_20_contours_p202.png     поріг 202
+     test_shapes_30_walk.gif              анімація ходу жука
+     test_shapes_31_walk_stages.png       4 етапи ходу однією картинкою
+     test_shapes_comparison.png           підсумкова фігура 2x3 для звіту
+     _beetle_frames/frame_001..012.png    окремі кадри анімації
+
+   Щоб підсумкова фігура ще й відкрилася у вікні matplotlib,
+   на останнє питання треба відповісти  y  замість  n.
+
+================================================================================
+7. ВИХІД
+================================================================================
+
+Select an option (1-27): 27
+
+================================================================================

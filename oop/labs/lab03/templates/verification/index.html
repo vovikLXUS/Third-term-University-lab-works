@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}<title>Home - Identity Verification System</title>{% endblock %}
+
+{% block content %}
+<div class="p-4 mb-4 bg-light rounded-3 border">
+  <h1 class="display-6 fw-bold">Identity Verification System Home</h1>
+  <p class="fs-5 text-muted">
+    Welcome to the Identity Verification System! Manage employees, biometric profiles, access points, and sensors.
+  </p>
+</div>
+
+<h2 class="h4 mb-3">System Statistics</h2>
+<p class="text-muted">The verification system currently manages the following records:</p>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-4">
+    <div class="card h-100 shadow-sm border-start border-primary border-4">
+      <div class="card-body">
+        <h6 class="card-subtitle mb-2 text-muted">Total Employees</h6>
+        <p class="card-text display-6 fw-bold text-primary">{{ num_employees }}</p>
+        <a href="{% url 'verification:employee-list' %}" class="card-link">View all employees &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-lg-4">
+    <div class="card h-100 shadow-sm border-start border-success border-4">
+      <div class="card-body">
+        <h6 class="card-subtitle mb-2 text-muted">Biometric Profiles</h6>
+        <p class="card-text display-6 fw-bold text-success">{{ num_biometric_profiles }}</p>
+        <a href="{% url 'verification:biometric-profile-list' %}" class="card-link">View all profiles &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-lg-4">
+    <div class="card h-100 shadow-sm border-start border-info border-4">
+      <div class="card-body">
+        <h6 class="card-subtitle mb-2 text-muted">Biometric Templates</h6>
+        <p class="card-text display-6 fw-bold text-info">{{ num_biometric_templates }}</p>
+        <a href="{% url 'verification:biometric-template-list' %}" class="card-link">View all templates &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-lg-4">
+    <div class="card h-100 shadow-sm border-start border-warning border-4">
+      <div class="card-body">
+        <h6 class="card-subtitle mb-2 text-muted">Access Points</h6>
+        <p class="card-text display-6 fw-bold text-warning">{{ num_access_points }}</p>
+        <a href="{% url 'verification:access-point-list' %}" class="card-link">View access points &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-lg-4">
+    <div class="card h-100 shadow-sm border-start border-secondary border-4">
+      <div class="card-body">
+        <h6 class="card-subtitle mb-2 text-muted">Sensor Devices</h6>
+        <p class="card-text display-6 fw-bold text-secondary">{{ num_sensor_devices }}</p>
+        <a href="{% url 'verification:sensor-device-list' %}" class="card-link">View sensor devices &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-lg-4">
+    <div class="card h-100 shadow-sm border-start border-dark border-4">
+      <div class="card-body">
+        <h6 class="card-subtitle mb-2 text-muted">Verification Events</h6>
+        <p class="card-text display-6 fw-bold text-dark">{{ num_verification_events }}</p>
+        {% if user.role == 'AUDITOR' or user.role == 'ADMIN' or user.is_superuser %}
+          <a href="{% url 'verification:verification-event-list' %}" class="card-link">View audit logs &rarr;</a>
+        {% else %}
+          <span class="text-muted small">Restricted to security auditor</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if user.role == 'AUDITOR' or user.role == 'ADMIN' or user.is_superuser %}
+  <div class="card shadow-sm border-start border-danger border-4 mb-4">
+    <div class="card-body">
+      <h2 class="h5 card-title">Analytics</h2>
+      <p class="card-text text-muted mb-3">
+        Twelve queries written with the Django ORM - risk rating, load
+        profiles, sensor diagnostics, brute-force detection, department reports
+        and maintenance operations - each behind its own button, with the SQL
+        the ORM generated shown next to the result.
+      </p>
+      <a href="{% url 'verification:analytics' %}" class="btn btn-danger">Open Analytics &rarr;</a>
+    </div>
+  </div>
+{% endif %}
+
+<div class="alert alert-secondary py-2 px-3 small">
+  You have visited this page <strong>{{ num_visits }}</strong> time{{ num_visits|pluralize }}.
+</div>
+{% endblock %}

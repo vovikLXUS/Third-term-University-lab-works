@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}<title>Biometric Templates - Identity Verification System</title>{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h2 mb-0">Biometric Template List</h1>
+  {% if user.role == 'ADMIN' or user.is_superuser %}
+    <a href="{% url 'verification:biometric-template-create' %}" class="btn btn-primary">
+      + Create template
+    </a>
+  {% endif %}
+</div>
+
+<form method="get" action="" class="row g-2 mb-4 align-items-center">
+  <div class="col-auto flex-grow-1" style="max-width: 400px;">
+    {{ search_form.template_code }}
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-secondary">Search</button>
+  </div>
+  {% if request.GET.template_code %}
+    <div class="col-auto">
+      <a href="{% url 'verification:biometric-template-list' %}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  {% endif %}
+</form>
+
+{% if biometric_template_list %}
+  <div class="table-responsive">
+    <table class="table table-hover table-bordered align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>Template Code</th>
+          <th>Profile</th>
+          <th>User</th>
+          <th>Biometry Type</th>
+          <th>Quality Score</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for template in biometric_template_list %}
+          <tr>
+            <td>{{ template.id }}</td>
+            <td>
+              <a href="{% url 'verification:biometric-template-detail' pk=template.pk %}" class="fw-bold text-decoration-none">
+                {{ template.template_code }}
+              </a>
+            </td>
+            <td>
+              <a href="{% url 'verification:biometric-profile-detail' pk=template.profile.pk %}">
+                {{ template.profile.profile_code }}
+              </a>
+            </td>
+            <td>
+              <a href="{% url 'verification:employee-detail' pk=template.profile.user.pk %}">
+                {{ template.profile.user.username }}
+              </a>
+            </td>
+            <td><span class="badge bg-secondary">{{ template.get_biometry_type_display }}</span></td>
+            <td>
+              <span class="{% if template.quality_score >= 80 %}text-success{% else %}text-warning{% endif %} fw-semibold">
+                {{ template.quality_score }}%
+              </span>
+            </td>
+            <td>
+              <a href="{% url 'verification:biometric-template-detail' pk=template.pk %}" class="btn btn-sm btn-outline-primary">
+                View
+              </a>
+              {% if user.role == 'ADMIN' or user.is_superuser %}
+                <a href="{% url 'verification:biometric-template-update' pk=template.pk %}" class="btn btn-sm btn-outline-secondary">
+                  Update
+                </a>
+                <a href="{% url 'verification:biometric-template-delete' pk=template.pk %}" class="btn btn-sm btn-outline-danger">
+                  Delete
+                </a>
+              {% endif %}
+              <button class="btn btn-default">Archieve</button>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% include "includes/pagination.html" %}
+{% else %}
+  <p class="text-muted">No biometric templates found.</p>
+{% endif %}
+{% endblock %}

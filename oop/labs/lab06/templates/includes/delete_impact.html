@@ -1,0 +1,17 @@
+{# Наслідки видалення для пов'язаних записів (лабораторна робота 5). #}
+{% if cascade_impact or detached_events %}
+  <div class="alert alert-warning" id="delete-impact">
+    <div class="fw-bold mb-1">Related records affected by this deletion</div>
+    <ul class="mb-0">
+      {% for name, count in cascade_impact %}
+        <li>{{ count }} {{ name }} will be deleted as well</li>
+      {% endfor %}
+      {% if detached_events %}
+        <li>
+          {{ detached_events }} verification event{{ detached_events|pluralize }}
+          will stay in the audit log without a link to this record
+        </li>
+      {% endif %}
+    </ul>
+  </div>
+{% endif %}

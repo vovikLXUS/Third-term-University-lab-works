@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% load sql_extras %}
+
+{% block title %}<title>Analytics - Identity Verification System</title>{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <h1 class="h2 mb-0">Analytics</h1>
+  <p class="text-muted small mt-2 mb-0">
+    {{ total_queries }} queries over the project database
+    (<code>{{ db_vendor }}</code>), written with the Django ORM - the Python
+    counterpart of LINQ. Each button builds one QuerySet, runs it and shows
+    both the result and the SQL the ORM generated for it. The values you type
+    are bound as query parameters, never pasted into a query string.
+  </p>
+</div>
+
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %} py-2">
+      {{ message }}
+    </div>
+  {% endfor %}
+{% endif %}
+
+{% for category, queries in query_groups %}
+  <h2 class="h5 mt-4 mb-3 border-bottom pb-2">
+    {{ category }}
+    {% if category == 'Maintenance (writes data)' %}
+      <span class="badge bg-danger">modifies data</span>
+    {% endif %}
+  </h2>
+
+  <div class="row g-3">
+    {% for query in queries %}
+      <div class="col-12 col-xl-6">
+        <div class="card h-100 shadow-sm {% if query.is_dml %}border-danger{% endif %}
+                    {% if active_query.key == query.key %}border-primary border-2{% endif %}">
+          <div class="card-body">
+            <h3 class="h6 card-title mb-1">
+              {{ query.title }}
+              {% if query.is_dml %}
+                <span class="badge bg-danger">{{ query.kind }}</span>
+              {% else %}
+                <span class="badge bg-secondary">SELECT</span>
+              {% endif %}
+            </h3>
+            <p class="card-text text-muted small mb-2">{{ query.purpose }}</p>
+
+            <div class="mb-2">
+              {% for technique in query.technique_list %}
+                <span class="badge bg-light text-dark border me-1 mb-1">{{ technique }}</span>
+              {% endfor %}
+            </div>
+
+            {% if query.is_dml and not can_write %}
+              <div class="alert alert-secondary py-2 px-3 small mb-0">
+                This statement modifies data and is available to administrators only.
+              </div>
+            {% else %}
+              <form method="post" action=""
+                    {% if query.confirm %}onsubmit="return confirm('{{ query.confirm|escapejs }}');"{% endif %}>
+                {% csrf_token %}
+                <input type="hidden" name="query_key" value="{{ query.key }}">
+
+                {% if query.params %}
+                  <div class="row g-2 mb-2">
+                    {% for param in query.params %}
+                      <div class="col-sm-6">
+                        <label for="id_{{ query.key }}_{{ param.name }}" class="form-label small mb-1">
+                          {{ param.label }}
+                          {% if param.hint %}<span class="text-muted">({{ param.hint }})</span>{% endif %}
+                        </label>
+                        <input type="text"
+                               class="form-control form-control-sm"
+                               id="id_{{ query.key }}_{{ param.name }}"
+                               name="{{ param.name }}"
+                               value="{% if active_query.key == query.key %}{{ param_values|dict_get:param.name }}{% else %}{{ param.default }}{% endif %}">
+                      </div>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+
+                <button type="submit"
+                        class="btn btn-sm {% if query.is_dml %}btn-danger{% else %}btn-primary{% endif %}">
+                  {{ query.button_label }}
+                </button>
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#orm_{{ query.key }}">
+                  Show ORM code
+                </button>
+              </form>
+            {% endif %}
+
+            <div class="collapse mt-2" id="orm_{{ query.key }}">
+              <pre class="small bg-light p-2 mb-0"><code>{{ query.source }}</code></pre>
+              {% if query.after_source %}
+                <p class="small text-muted mt-2 mb-1">{{ query.after_caption }}:</p>
+                <pre class="small bg-light p-2 mb-0"><code>{{ query.after_source }}</code></pre>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endfor %}
+
+{% if report %}
+  <hr class="my-4">
+
+  <div class="card shadow-sm mb-4 {% if report.query.is_dml %}border-danger{% else %}border-primary{% endif %}">
+    <div class="card-header bg-white">
+      <h2 class="h5 mb-1">Result: {{ report.query.title }}</h2>
+      <div class="small text-muted">
+        {% if report.rows_affected is not None %}
+          <span class="badge bg-danger">{{ report.query.kind }}</span>
+          rows affected: <strong>{{ report.rows_affected }}</strong> &middot;
+        {% endif %}
+        {% if report.result %}
+          rows: <strong>{{ report.result.row_count }}</strong> &middot;
+          columns: <strong>{{ report.result.column_count }}</strong> &middot;
+        {% endif %}
+        time: <strong>{{ report.total_duration_ms }} ms</strong> &middot;
+        SQL statements generated: <strong>{{ report.statement_count }}</strong>
+        {% if report.used_params %}
+          &middot; parameters:
+          {% for label, value in report.used_params %}
+            <code>{{ label }} = {{ value }}</code>{% if not forloop.last %}, {% endif %}
+          {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+
+    {% if report.result %}
+      {% if report.result.caption %}
+        <div class="card-body pb-0">
+          <p class="small text-muted mb-0">{{ report.result.caption }}</p>
+        </div>
+      {% endif %}
+
+      {% if report.result.rows %}
+        <div class="table-responsive">
+          <table class="table table-sm table-hover table-bordered align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>#</th>
+                {% for column in report.result.columns %}<th>{{ column }}</th>{% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in report.result.rows %}
+                <tr>
+                  <td class="text-muted">{{ forloop.counter }}</td>
+                  {% for cell in row %}
+                    <td>{% if cell is None %}<span class="text-muted">NULL</span>{% else %}{{ cell }}{% endif %}</td>
+                  {% endfor %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="card-body">
+          <p class="text-muted mb-0">The statement returned no rows.</p>
+        </div>
+      {% endif %}
+
+      <div class="card-body py-2 d-flex gap-2 align-items-center">
+        <form method="post" action="">
+          {% csrf_token %}
+          <input type="hidden" name="query_key" value="{{ report.query.key }}">
+          {% for param in report.query.params %}
+            <input type="hidden" name="{{ param.name }}" value="{{ param_values|dict_get:param.name }}">
+          {% endfor %}
+          <input type="hidden" name="export" value="csv">
+          <button type="submit" class="btn btn-sm btn-outline-success">Download CSV</button>
+        </form>
+        <button type="button" class="btn btn-sm btn-outline-secondary"
+                data-bs-toggle="collapse" data-bs-target="#orm_result">
+          Show ORM code
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-dark"
+                data-bs-toggle="collapse" data-bs-target="#sql_result">
+          Show generated SQL
+        </button>
+      </div>
+
+      <div class="collapse" id="orm_result">
+        <div class="card-body pt-0">
+          <pre class="small bg-light p-2 mb-0"><code>{{ report.query.source }}</code></pre>
+          {% if report.query.after_source %}
+            <p class="small text-muted mt-2 mb-1">{{ report.query.after_caption }}:</p>
+            <pre class="small bg-light p-2 mb-0"><code>{{ report.query.after_source }}</code></pre>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="collapse" id="sql_result">
+        <div class="card-body pt-0">
+          <p class="small text-muted mb-1">
+            Captured while the query ran, with the parameters already bound:
+          </p>
+          <pre class="small bg-light p-2 mb-0"><code>{{ report.generated_sql }}</code></pre>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

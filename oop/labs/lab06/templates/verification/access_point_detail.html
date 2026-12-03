@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}<title>{{ access_point.name }} - Access Point Detail</title>{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1 class="page-title">Access Point: {{ access_point.name }}</h1>
+  <div>
+    {% if user.role == 'ADMIN' or user.is_superuser %}
+      <a href="{% url 'verification:access-point-update' pk=access_point.pk %}" class="btn btn-secondary">
+        Update Access Point
+      </a>
+      <a href="{% url 'verification:access-point-delete' pk=access_point.pk %}" class="btn btn-danger ms-2">
+        Delete Access Point
+      </a>
+    {% endif %}
+    <a href="{% url 'verification:access-point-list' %}" class="btn btn-outline-secondary ms-2">
+      Back to List
+    </a>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-6 mb-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-light fw-bold">Point Information</div>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Point Code:</span>
+            <strong>{{ access_point.point_code }}</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Name:</span>
+            <strong>{{ access_point.name }}</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Location:</span>
+            <span>{{ access_point.location }}</span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Status:</span>
+            {% if access_point.status == 'ACTIVE' %}
+              <span class="badge bg-success">Active</span>
+            {% elif access_point.status == 'MAINTENANCE' %}
+              <span class="badge bg-warning text-dark">Maintenance</span>
+            {% else %}
+              <span class="badge bg-danger">Blocked</span>
+            {% endif %}
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6 mb-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-light d-flex justify-content-between align-items-center">
+        <span class="fw-bold">Connected Sensor Devices ({{ access_point.sensors.count }})</span>
+        {% if user.role == 'ADMIN' or user.is_superuser %}
+          <a href="{% url 'verification:sensor-device-create' %}" class="btn btn-sm btn-outline-primary">
+            + Add Sensor
+          </a>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        {% if access_point.sensors.all %}
+          <ul class="list-group list-group-flush">
+            {% for sensor in access_point.sensors.all %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                  <a href="{% url 'verification:sensor-device-detail' pk=sensor.pk %}" class="fw-bold">
+                    {{ sensor.sensor_code }}
+                  </a>
+                  <span class="badge bg-secondary ms-1">{{ sensor.get_sensor_type_display }}</span>
+                </div>
+                <span>
+                  {% if sensor.is_online %}
+                    <span class="badge bg-success">Online</span>
+                  {% else %}
+                    <span class="badge bg-danger">Offline</span>
+                  {% endif %}
+                </span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted">No sensor devices attached to this access point.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

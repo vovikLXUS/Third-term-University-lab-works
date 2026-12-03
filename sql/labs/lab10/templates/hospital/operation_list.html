@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}<title>Операції — HospitalDB</title>{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 mb-0">Операції</h1>
+    <span class="text-muted small">Знайдено записів: {{ total_count }}</span>
+  </div>
+  <a href="{% url 'hospital:operation-create' %}" class="btn btn-primary">+ Додати операцію</a>
+</div>
+
+<form method="get" action="" class="row g-2 mb-4 align-items-center">
+  <div class="col-auto flex-grow-1" style="max-width: 420px;">{{ search_form.q }}</div>
+  <div class="col-auto"><button type="submit" class="btn btn-secondary">Пошук</button></div>
+  {% if search_query %}
+    <div class="col-auto">
+      <a href="{% url 'hospital:operation-list' %}" class="btn btn-outline-secondary">Скинути</a>
+    </div>
+  {% endif %}
+</form>
+
+{% if operation_list %}
+  <div class="table-responsive">
+    <table class="table table-hover table-bordered bg-white align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>Дата</th>
+          <th>Назва операції</th>
+          <th>Лікар</th>
+          <th>Пацієнт</th>
+          <th>Результат</th>
+          <th>Дії</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for operation in operation_list %}
+          <tr>
+            <td>{{ operation.id }}</td>
+            <td class="text-nowrap">{{ operation.operation_date|date:"d.m.Y" }}</td>
+            <td>
+              <a href="{% url 'hospital:operation-detail' pk=operation.pk %}" class="fw-semibold text-decoration-none">
+                {{ operation.operation_name }}
+              </a>
+            </td>
+            <td>
+              <a href="{% url 'hospital:doctor-detail' pk=operation.doctor.pk %}" class="text-decoration-none">
+                {{ operation.doctor.short_name }}
+              </a>
+            </td>
+            <td>
+              <a href="{% url 'hospital:patient-detail' pk=operation.patient.pk %}" class="text-decoration-none">
+                {{ operation.patient.last_name }} {{ operation.patient.first_name }}
+              </a>
+            </td>
+            <td class="text-muted">{{ operation.result }}</td>
+            <td class="table-actions">
+              <a href="{% url 'hospital:operation-detail' pk=operation.pk %}" class="btn btn-sm btn-outline-primary">Картка</a>
+              <a href="{% url 'hospital:operation-update' pk=operation.pk %}" class="btn btn-sm btn-outline-secondary">Змінити</a>
+              <a href="{% url 'hospital:operation-delete' pk=operation.pk %}" class="btn btn-sm btn-outline-danger">Видалити</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% include "includes/pagination.html" %}
+{% else %}
+  <p class="text-muted">Операцій не знайдено.</p>
+{% endif %}
+{% endblock %}

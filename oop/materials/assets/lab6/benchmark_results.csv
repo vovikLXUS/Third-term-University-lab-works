@@ -1,0 +1,27 @@
+﻿dataset;rows;strategy;workers;median_ms;best_ms;startup_ms;speedup;identical
+bench_small;20;Sequential;1;1.317;1.176;3.290;1.000;True
+bench_small;20;Threads;2;5.064;3.978;4.277;0.260;True
+bench_small;20;Threads;4;7.823;5.524;7.013;0.168;True
+bench_small;20;Threads;8;14.468;12.089;17.287;0.091;True
+bench_small;20;Threads;16;32.701;22.169;32.637;0.040;True
+bench_small;20;Task pool;2;4.138;3.489;5.763;0.318;True
+bench_small;20;Task pool;4;5.374;4.341;11.427;0.245;True
+bench_small;20;Task pool;8;8.897;6.759;18.683;0.148;True
+bench_small;20;Task pool;16;13.224;12.272;27.032;0.100;True
+bench_small;20;Processes;2;2.408;1.975;907.577;0.547;True
+bench_small;20;Processes;4;3.655;2.942;999.650;0.360;True
+bench_small;20;Processes;8;6.772;4.745;1186.254;0.194;True
+bench_small;20;Processes;16;19.890;13.793;2304.866;0.066;True
+bench_large;100000;Sequential;1;347.700;317.849;480.970;1.000;True
+bench_large;100000;Threads;2;371.109;359.371;358.863;0.937;True
+bench_large;100000;Threads;4;511.562;469.944;516.625;0.680;True
+bench_large;100000;Threads;8;772.488;742.596;820.269;0.450;True
+bench_large;100000;Threads;16;996.138;944.584;920.561;0.349;True
+bench_large;100000;Task pool;2;353.590;339.609;342.431;0.983;True
+bench_large;100000;Task pool;4;499.017;478.273;531.946;0.697;True
+bench_large;100000;Task pool;8;807.365;753.969;821.830;0.431;True
+bench_large;100000;Task pool;16;1366.600;1200.416;1420.133;0.254;True
+bench_large;100000;Processes;2;150.318;136.161;1819.854;2.313;True
+bench_large;100000;Processes;4;77.383;68.633;1667.267;4.493;True
+bench_large;100000;Processes;8;62.313;50.575;1890.261;5.580;True
+bench_large;100000;Processes;16;63.423;52.933;3025.831;5.482;True

@@ -1,0 +1,37 @@
+{% with url_name=request.resolver_match.url_name %}
+<nav class="app-nav">
+  <div class="app-nav-group">
+    <div class="app-nav-title">Overview</div>
+    <a href="{% url 'verification:index' %}"
+       class="app-nav-link {% if url_name == 'index' %}is-active{% endif %}">Dashboard</a>
+  </div>
+
+  <div class="app-nav-group">
+    <div class="app-nav-title">Registry</div>
+    <a href="{% url 'verification:employee-list' %}"
+       class="app-nav-link {% if 'employee' in url_name %}is-active{% endif %}">Employees</a>
+    <a href="{% url 'verification:biometric-profile-list' %}"
+       class="app-nav-link {% if 'biometric-profile' in url_name %}is-active{% endif %}">Biometric profiles</a>
+    <a href="{% url 'verification:biometric-template-list' %}"
+       class="app-nav-link {% if 'biometric-template' in url_name %}is-active{% endif %}">Biometric templates</a>
+  </div>
+
+  <div class="app-nav-group">
+    <div class="app-nav-title">Equipment</div>
+    <a href="{% url 'verification:access-point-list' %}"
+       class="app-nav-link {% if 'access-point' in url_name %}is-active{% endif %}">Access points</a>
+    <a href="{% url 'verification:sensor-device-list' %}"
+       class="app-nav-link {% if 'sensor-device' in url_name %}is-active{% endif %}">Sensor devices</a>
+  </div>
+
+  {% if user.is_authenticated and user.role == 'AUDITOR' or user.role == 'ADMIN' or user.is_superuser %}
+    <div class="app-nav-group">
+      <div class="app-nav-title">Security</div>
+      <a href="{% url 'verification:verification-event-list' %}"
+         class="app-nav-link {% if 'verification-event' in url_name %}is-active{% endif %}">Verification log</a>
+      <a href="{% url 'verification:analytics' %}"
+         class="app-nav-link {% if url_name == 'analytics' %}is-active{% endif %}">Analytics</a>
+    </div>
+  {% endif %}
+</nav>
+{% endwith %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}<title>{{ patient.full_name }} — Пацієнт — HospitalDB</title>{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">{{ patient.full_name }}</h1>
+  <div>
+    <a href="{% url 'hospital:patient-update' pk=patient.pk %}" class="btn btn-warning">Змінити</a>
+    <a href="{% url 'hospital:patient-delete' pk=patient.pk %}" class="btn btn-danger ms-2">Видалити</a>
+    <a href="{% url 'hospital:patient-list' %}" class="btn btn-outline-secondary ms-2">До списку</a>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-lg-6 mb-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-light fw-bold">Дані пацієнта (ID {{ patient.id }})</div>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Прізвище, ім'я, по батькові:</span>
+          <strong class="text-end">{{ patient.full_name }}</strong>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Вік:</span>
+          <span>{{ patient.age }} р.</span>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Стать:</span>
+          {% if patient.gender == 'Чоловіча' %}
+            <span class="badge bg-primary align-self-center">{{ patient.gender }}</span>
+          {% else %}
+            <span class="badge bg-danger align-self-center">{{ patient.gender }}</span>
+          {% endif %}
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Місто:</span>
+          <span>{{ patient.city }}</span>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Адреса:</span>
+          <span class="text-end">{{ patient.address }}</span>
+        </li>
+        <li class="list-group-item d-flex justify-content-between">
+          <span class="text-muted">Лікар:</span>
+          <a href="{% url 'hospital:doctor-detail' pk=patient.doctor.pk %}" class="text-end">
+            {{ patient.doctor.full_name }} ({{ patient.doctor.speciality }})
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-6 mb-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-light fw-bold">
+        Операції пацієнта
+        <span class="badge bg-warning text-dark ms-1">{{ operations|length }}</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr><th>Дата</th><th>Операція</th><th>Лікар</th><th>Результат</th></tr>
+          </thead>
+          <tbody>
+            {% for operation in operations %}
+              <tr>
+                <td class="text-nowrap">{{ operation.operation_date|date:"d.m.Y" }}</td>
+                <td><a href="{% url 'hospital:operation-detail' pk=operation.pk %}" class="text-decoration-none">{{ operation.operation_name }}</a></td>
+                <td class="text-muted">{{ operation.doctor.short_name }}</td>
+                <td class="text-muted">{{ operation.result }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-muted">Операцій немає.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

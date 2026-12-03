@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}<title>Sensor Devices - Identity Verification System</title>{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h2 mb-0">Sensor Device List</h1>
+  {% if user.role == 'ADMIN' or user.is_superuser %}
+    <a href="{% url 'verification:sensor-device-create' %}" class="btn btn-primary">
+      + Create sensor device
+    </a>
+  {% endif %}
+</div>
+
+<form method="get" action="" class="row g-2 mb-4 align-items-center">
+  <div class="col-auto flex-grow-1" style="max-width: 400px;">
+    {{ search_form.sensor_code }}
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-secondary">Search</button>
+  </div>
+  {% if request.GET.sensor_code %}
+    <div class="col-auto">
+      <a href="{% url 'verification:sensor-device-list' %}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  {% endif %}
+</form>
+
+{% if sensor_device_list %}
+  <div class="table-responsive">
+    <table class="table table-hover table-bordered align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>Sensor Code</th>
+          <th>Access Point</th>
+          <th>Type</th>
+          <th>Online Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for sensor in sensor_device_list %}
+          <tr>
+            <td>{{ sensor.id }}</td>
+            <td>
+              <a href="{% url 'verification:sensor-device-detail' pk=sensor.pk %}" class="fw-bold text-decoration-none">
+                {{ sensor.sensor_code }}
+              </a>
+            </td>
+            <td>
+              <a href="{% url 'verification:access-point-detail' pk=sensor.access_point.pk %}">
+                {{ sensor.access_point.name }}
+              </a>
+            </td>
+            <td><span class="badge bg-secondary">{{ sensor.get_sensor_type_display }}</span></td>
+            <td>
+              {% if sensor.is_online %}
+                <span class="badge bg-success">Online</span>
+              {% else %}
+                <span class="badge bg-danger">Offline</span>
+              {% endif %}
+            </td>
+            <td>
+              <a href="{% url 'verification:sensor-device-detail' pk=sensor.pk %}" class="btn btn-sm btn-outline-primary">
+                View
+              </a>
+              {% if user.role == 'ADMIN' or user.is_superuser %}
+                <a href="{% url 'verification:sensor-device-update' pk=sensor.pk %}" class="btn btn-sm btn-outline-secondary">
+                  Update
+                </a>
+                <a href="{% url 'verification:sensor-device-delete' pk=sensor.pk %}" class="btn btn-sm btn-outline-danger">
+                  Delete
+                </a>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% include "includes/pagination.html" %}
+{% else %}
+  <p class="text-muted">No sensor devices found.</p>
+{% endif %}
+{% endblock %}

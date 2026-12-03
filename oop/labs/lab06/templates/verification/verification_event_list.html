@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}<title>Verification Logs - Identity Verification System</title>{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Verification Event Logs</h1>
+    <p class="page-subtitle">Audit log of all verification attempts</p>
+    <span class="badge bg-dark mt-1">Security Audit Log</span>
+  </div>
+  {% if request.user.role == 'ADMIN' or request.user.is_superuser %}
+    <a href="{% url 'verification:verification-event-create' %}" class="btn btn-success">+ Add Event</a>
+  {% endif %}
+</div>
+
+<form method="get" action="" class="toolbar">
+  <div class="col-auto flex-grow-1" style="max-width: 400px;">
+    {{ search_form.event_code }}
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-secondary">Search</button>
+  </div>
+  {% if request.GET.event_code %}
+    <div class="col-auto">
+      <a href="{% url 'verification:verification-event-list' %}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  {% endif %}
+</form>
+
+{% if verification_event_list %}
+  <div class="table-wrap">
+    <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>Event Code</th>
+          <th>Timestamp</th>
+          <th>User</th>
+          <th>Access Point</th>
+          <th>Sensor</th>
+          <th>Score</th>
+          <th>Result</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for event in verification_event_list %}
+          <tr>
+            <td>{{ event.id }}</td>
+            <td>
+              <a href="{% url 'verification:verification-event-detail' pk=event.pk %}" class="fw-bold text-decoration-none">
+                {{ event.event_code }}
+              </a>
+            </td>
+            <td>{{ event.timestamp|date:"Y-m-d H:i:s" }}</td>
+            <td>
+              {% if event.user %}
+                <a href="{% url 'verification:employee-detail' pk=event.user.pk %}">
+                  {{ event.user.username }}
+                </a>
+              {% else %}
+                <span class="text-muted">N/A</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if event.access_point %}
+                <a href="{% url 'verification:access-point-detail' pk=event.access_point.pk %}">
+                  {{ event.access_point.name }}
+                </a>
+              {% else %}
+                <span class="text-muted">N/A</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if event.sensor %}
+                <a href="{% url 'verification:sensor-device-detail' pk=event.sensor.pk %}">
+                  {{ event.sensor.sensor_code }}
+                </a>
+              {% else %}
+                <span class="text-muted">-</span>
+              {% endif %}
+            </td>
+            <td>{{ event.match_score }}%</td>
+            <td>
+              {% if event.success %}
+                <span class="badge bg-success">Access Granted</span>
+              {% else %}
+                <span class="badge bg-danger">Access Denied</span>
+              {% endif %}
+            </td>
+            <td><code>{{ event.status }}</code></td>
+            <td class="d-flex gap-1 flex-wrap">
+              <a href="{% url 'verification:verification-event-detail' pk=event.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+              {% if request.user.role == 'ADMIN' or request.user.is_superuser %}
+                <a href="{% url 'verification:verification-event-update' pk=event.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                <a href="{% url 'verification:verification-event-delete' pk=event.pk %}" class="btn btn-sm btn-outline-danger">Del</a>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  {% include "includes/pagination.html" %}
+{% else %}
+  <div class="empty-state">
+    <p>No verification event records found.</p>
+  </div>
+{% endif %}
+{% endblock %}

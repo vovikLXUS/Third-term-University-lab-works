@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}
+  <title>{{ object|yesno:"Edit,New" }} Verification Event - Identity Verification System</title>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-lg-7 col-xl-6">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">{{ object|yesno:"Edit,New" }} Verification Event</h1>
+        <p class="page-subtitle">A record of the audit log: who was verified, where and with what result.</p>
+      </div>
+    </div>
+
+    <div class="panel panel-pad">
+      <form action="" method="post" novalidate>
+        {% csrf_token %}
+        {% include "includes/form_fields.html" %}
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">
+            {{ object|yesno:"Save changes,Create record" }}
+          </button>
+          <a href="{% url 'verification:verification-event-list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
